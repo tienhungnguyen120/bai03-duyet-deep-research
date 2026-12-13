@@ -46,6 +46,11 @@
 
   const VALID_TABS = new Set(["do-an-rieng", "ket-hop-tep", "ho-so-mau"]);
   const VALID_STATUSES = new Set(["Giữ", "Chưa xác minh", "Bỏ"]);
+  const STATUS_DISPLAY = {
+    "Giữ": "Giữ lại dùng",
+    "Chưa xác minh": "Khoanh xem thêm",
+    "Bỏ": "Bỏ qua"
+  };
   const VALID_P11_MODES = new Set(["bat-loi", "minh-bach"]);
 
   function emptyRow() {
@@ -1446,18 +1451,20 @@
             "div",
             null,
             h("span", { className: "b03-eyebrow" }, "Bước 3/3 · Mình kiểm cuối: Bảng 5 cột (5–7 dòng) & Cặp Trang 11"),
-            h("h2", { style: "font-size:18.5px;font-weight:800;margin:2px 0 4px;" }, "Đọc ngang tra chủ trang · Mở đoạn gốc · Gắn nhãn Giữ / Chưa xác minh / Bỏ")
+            h("h2", { style: "font-size:18.5px;font-weight:800;margin:2px 0 4px;" }, "Đọc ngang tra chủ trang · Mở đoạn gốc · Chia 3 nhóm (Giữ lại dùng / Khoanh xem thêm / Bỏ qua)")
           ),
-          h("img", { className: "b03-sticker-inline", src: "media/stickers/Sticker-06-Cam-Kinh-Lup-Kiem-Cuoi.png", alt: "Kiểm cuối 3 nhãn" })
+          h("img", { className: "b03-sticker-inline", src: "media/stickers/Sticker-06-Cam-Kinh-Lup-Kiem-Cuoi.png", alt: "Kiểm cuối 3 nhóm" })
         ),
         h(
           "div",
           { className: "b03-warn-banner", style: "margin-top:8px;" },
           "⚠️ ",
-          h("strong", null, "An toàn nguồn & y tế: "),
-          "Bài chỉ hướng dẫn kiểm chứng nguồn, không thay bác sĩ. Chỉ gắn ",
-          h("strong", null, "Giữ"),
-          " khi đã mở đoạn gốc (hoặc trang chính chủ với giá/điều khoản). Nếu chưa đủ 3 mục Giữ thì để nguyên thực tế."
+          h("strong", null, "An toàn nguồn & quy ước 3 nhóm: "),
+          "Bài chỉ hướng dẫn kiểm chứng nguồn, không thay bác sĩ. Chỉ xếp ",
+          h("strong", null, "Giữ lại dùng (nhãn Giữ)"),
+          " khi đã mở đoạn gốc (hoặc trang chính chủ với giá/điều khoản). Quy ước tương ứng: ",
+          h("strong", null, "Giữ lại dùng = Giữ · Khoanh xem thêm = Chưa xác minh · Bỏ qua = Bỏ"),
+          "."
         ),
 
         h(
@@ -1468,7 +1475,7 @@
             "ul",
             null,
             h("li", null, h("strong", null, "Mẫu 1 — Dòng ĐẠT (Giá chính chủ Sapo 09/12/2026): "), "Ghi đúng https://www.sapo.vn/bang-gia.html (nguồn chính chủ có thẩm quyền về giá hãng), nguyên văn dòng Lưu ý phí khởi tạo 1.000.000đ cho gói StartUp 170.000đ/tháng → Giữ."),
-            h("li", null, h("strong", null, "Mẫu 2 — CHƯA ĐẠT: "), "(A) Thấy blog có nút Mua ngay liền gắn Bỏ mà chưa tìm nguồn độc lập → sai (phải xếp Chưa xác minh). (B) Lấy nghiên cứu trẻ dưới 5 tuổi thiếu kẽm gắn Giữ cho lời hứa tăng 5–7 cm ở trẻ dậy thì khỏe mạnh → sai đối tượng (phải gắn Bỏ)."),
+            h("li", null, h("strong", null, "Mẫu 2 — CHƯA ĐẠT: "), "(A) Thấy blog có nút Mua ngay liền chọn Bỏ qua (Bỏ) mà chưa tìm nguồn độc lập → sai (phải Khoanh xem thêm / Chưa xác minh). (B) Lấy nghiên cứu trẻ dưới 5 tuổi thiếu kẽm xếp Giữ lại dùng (Giữ) cho lời hứa tăng 5–7 cm ở trẻ dậy thì khỏe mạnh → sai đối tượng (phải Bỏ qua)."),
             h("li", null, h("strong", null, "Mẫu 3 — Cặp Bắt Lỗi #1 Trang 11: "), "Trước: bài top ghi chơi app luyện trí nhớ 15 phút giúp tăng điểm mọi môn. Sau: tra chủ trang (mô phỏng) thấy nhận 30% phí chia sẻ; mở PubMed (PMID: 27697851 & 22612437) cho thấy rất ít bằng chứng tăng điểm số xa → Bỏ."),
             h("li", null, h("strong", null, "Mẫu 4 — Cặp Kiểm Chứng Minh Bạch Trang 11 (khi nguồn đầu đều sạch): "), "Không ép nhận sai — xác nhận Winzenberg (2007, Obesity, PMID: 17636098) là tạp chí độc lập, khớp +0.22 cm với khoảng tin cậy đi qua 0 (tức không khác biệt có ý nghĩa về chiều cao) ở trẻ khỏe dùng canxi năm 2007 và ghi rõ giới hạn phạm vi.")
           )
@@ -1511,7 +1518,7 @@
                           render();
                         }
                       },
-                      icon + stVal
+                      icon + (STATUS_DISPLAY[stVal] || stVal)
                     );
                   })
                 )
