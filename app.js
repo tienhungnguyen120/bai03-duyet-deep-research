@@ -1243,7 +1243,7 @@
       tabPanel = h(
         "div",
         { className: "b03-source-panel" },
-        h("p", { style: "margin:0;font-size:13.6px;line-height:1.48;" }, "Dùng khi muốn tập trước hoặc hết lượt Deep Research (kèm thẻ chủ trang mô phỏng + nguyên văn PubMed / Bảng giá thật tra ngày 09/12/2026):"),
+        h("p", { style: "margin:0;font-size:13.6px;line-height:1.45;" }, "Dùng để tập thử hoặc khi hết lượt Deep Research (kèm thẻ đối chiếu & PubMed / Giá thật):"),
         ...packs.map((pk) =>
           h(
             "div",
@@ -1318,16 +1318,14 @@
         ),
         h(
           "p",
-          { style: "font-size:13.8px;color:var(--ink-secondary);margin:4px 0 10px;line-height:1.5;" },
-          "Mở ",
+          { style: "font-size:13.8px;color:var(--ink-secondary);margin:4px 0 10px;line-height:1.45;" },
+          "Vào ",
           h("strong", null, "https://gemini.google.com"),
-          " → chọn mức mạnh nhất tài khoản có (như ",
-          h("strong", null, "Pro"),
-          " hoặc ",
-          h("strong", null, "Tư duy"),
-          ") → bấm ",
+          " → chọn ",
+          h("strong", null, "Tư duy / Pro"),
+          " → ",
           h("strong", null, "+ → Công cụ khác → Deep Research"),
-          " (chờ chạy 5–10 phút; học sinh dưới 18 tuổi thực hành trên tài khoản 18+ cùng phụ huynh)."
+          " (tài khoản 18+, chờ vài phút)."
         ),
         tabsBar,
         tabPanel
@@ -1432,7 +1430,7 @@
         h(
           "div",
           { className: "b03-pocket-box" },
-          h("strong", null, "📌 Mẫu 3 ý dặn bỏ túi để tô chọn dán vào nút Chỉnh sửa kế hoạch trên Gemini:"),
+          h("strong", null, "📌 Câu dặn bỏ túi để dán vào Chỉnh sửa kế hoạch trên Gemini:"),
           h("div", { style: "margin-top:6px;white-space:pre-wrap;color:var(--ink-secondary);" }, DATA.planEditTemplate || "")
         )
       ),
@@ -1456,10 +1454,10 @@
           "div",
           { className: "b03-warn-banner", style: "margin-top:8px;" },
           "⚠️ ",
-          h("strong", null, "Nguyên tắc trung thực & An toàn y tế: "),
-          "AI có thể trộn nguồn quảng cáo hoặc trích lệch đối tượng. Nếu tìm hiểu sức khỏe, bài chỉ dạy kiểm nguồn, không thay thế tư vấn bác sĩ. Chỉ gắn ",
+          h("strong", null, "An toàn nguồn & y tế: "),
+          "Bài chỉ hướng dẫn kiểm chứng nguồn, không thay bác sĩ. Chỉ gắn ",
           h("strong", null, "Giữ"),
-          " khi đã mở đoạn gốc; riêng thông số giá hoặc điều khoản chính thức của hãng thì dùng trang chính chủ của hãng đó (tích ô xác nhận trên từng dòng). Nếu chưa đủ 3 mục Giữ thì giữ nguyên thực tế (không gượng gắn cho đủ số)."
+          " khi đã mở đoạn gốc (hoặc trang chính chủ với giá/điều khoản). Nếu chưa đủ 3 mục Giữ thì để nguyên thực tế."
         ),
 
         h(

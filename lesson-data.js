@@ -42,38 +42,38 @@ window.LESSON_DATA = {
     { id: "duc-ket-4f", shortTitle: "Đúc kết 4F & Thẻ Đồ án" }
   ],
 
-  /* -------------------- CLIP 1 (118,1s / 1:58 — Giải phẫu cơ chế SEO & AI hỏi ngắn) -------------------- */
+  /* -------------------- CLIP 1 v2 (122,3s / 2:02 — Hook Top 1 != Đúng & Giải phẫu SEO) -------------------- */
   clip1Adult: {
     mp4Ready: true,
     src: "media/bai03-clip1-seo-co-che-adult-720p.mp4",
     poster: "media/poster-clip1-adult.jpg",
     vtt: "media/subtitles-clip1-adult.vtt",
-    durationLabel: "1:58",
-    previewNotice: "Xem trước Clip 1 (1:58) — Bản mô phỏng mạch clip trước khi ghép quay thật 18+",
+    durationLabel: "2:02",
+    previewNotice: "Clip 1 (2:02) — Giải mã Quảng cáo & SEO trên Google + rủi ro khi hỏi AI câu ngắn",
     chapters: [
-      { label: "0:00 · Bẫy tin ngay & 2 cửa", sec: 0, sceneIdx: 0 },
-      { label: "0:19 · Ví dụ minh họa kết quả tìm kiếm", sec: 18.7, sceneIdx: 1 },
-      { label: "0:42 · Nghề tối ưu SEO", sec: 41.5, sceneIdx: 2 },
-      { label: "1:20 · Khi hỏi AI 1 câu ngắn", sec: 80.1, sceneIdx: 3 },
-      { label: "1:45 · Tìm tin khoa học nhất", sec: 104.7, sceneIdx: 4 }
+      { label: "0:00 · Top 1 Google ≠ Đúng", sec: 0, sceneIdx: 0 },
+      { label: "0:23 · Ví dụ tìm trên Google", sec: 22.8, sceneIdx: 1 },
+      { label: "0:46 · Nghề tối ưu SEO", sec: 45.6, sceneIdx: 2 },
+      { label: "1:24 · Khi hỏi AI 1 câu ngắn", sec: 84.3, sceneIdx: 3 },
+      { label: "1:49 · Tìm tin khoa học nhất", sec: 108.8, sceneIdx: 4 }
     ],
     scenes: [
       {
         idx: 0,
-        durationSec: 18.0,
+        durationSec: 22.8,
         stepLabel: "Cảnh 1 / 5",
-        time: "0:00 – 0:18",
-        headline: "CHỈ TÌM LÀ DỄ MẮC BẪY!",
+        time: "0:00 – 0:23",
+        headline: "TOP 1 GOOGLE ≠ ĐÚNG · VÌ SAO?",
         imgSrc: "media/illustrations/c1_s01_hook_search.png",
-        imgAlt: "Cảnh báo không tìm sẽ thiếu thông tin nhưng chỉ tìm bằng Google hoặc hỏi AI thì dễ mắc bẫy cùng 2 lý do Quảng cáo và SEO",
-        sticker: null,
-        spoken: "“Nếu không tìm sẽ không có thông tin, nhưng nếu chỉ tìm bằng Google hoặc hỏi AI thì có thể sẽ mắc bẫy! Vì những bài nằm top đầu Google không hiện ở đó nhờ độ chính xác, mà vì họ mua quảng cáo, hoặc dùng cách làm cho bài dễ leo top gọi là SEO.”"
+        imgAlt: "Hook Top 1 Google chưa chắc đã đúng và 2 cửa Quảng cáo hoặc SEO",
+        sticker: "media/stickers/Transparent-05-Chong-Cam-Suy-Ngam.png",
+        spoken: "“Bài đứng top 1 Google chưa chắc đã đúng — vì sao? Nhiều khi bạn đã tự tìm trên mạng rồi, nhưng chuyện tốn tiền hay liên quan sức khỏe mà tin ngay thì dễ mắc bẫy. Vì kết quả đầu trang Google không đứng đó nhờ chính xác, mà nhờ hai cửa: mua quảng cáo, hoặc tối ưu để leo top gọi là SEO.”"
       },
       {
         idx: 1,
-        durationSec: 27.0,
+        durationSec: 22.8,
         stepLabel: "Cảnh 2 / 5",
-        time: "0:18 – 0:45",
+        time: "0:23 – 0:46",
         headline: "VÍ DỤ TÌM TRÊN GOOGLE",
         imgSrc: "media/illustrations/c1_s02_ads_vs_organic.png",
         imgAlt: "Ví dụ tìm Viên uống tăng chiều cao tuổi dậy thì có hiệu quả không tách Quảng cáo trả tiền và Kết quả tự nhiên vẫn bán hàng",
@@ -82,9 +82,9 @@ window.LESSON_DATA = {
       },
       {
         idx: 2,
-        durationSec: 40.0,
+        durationSec: 38.6,
         stepLabel: "Cảnh 3 / 5",
-        time: "0:45 – 1:25",
+        time: "0:46 – 1:24",
         headline: "NGUYÊN LÝ NGHỀ LÀM SEO",
         imgSrc: "media/illustrations/c1_s03_seo_principle.png",
         imgAlt: "Giải thích nghề làm SEO Search Engine Optimization Tối ưu hóa công cụ tìm kiếm qua 4 dấu hiệu",
@@ -93,9 +93,9 @@ window.LESSON_DATA = {
       },
       {
         idx: 3,
-        durationSec: 31.0,
+        durationSec: 24.5,
         stepLabel: "Cảnh 4 / 5",
-        time: "1:25 – 1:56",
+        time: "1:24 – 1:49",
         headline: "KHI HỎI AI MỘT CÂU NGẮN",
         imgSrc: "media/illustrations/c1_s04_ai_short_query.png",
         imgAlt: "Cơ chế AI trả lời câu ngắn gộp văn bản làm giỏ hàng và nút mua biến mất",
@@ -104,129 +104,129 @@ window.LESSON_DATA = {
       },
       {
         idx: 4,
-        durationSec: 16.0,
+        durationSec: 13.5,
         stepLabel: "Cảnh 5 / 5",
-        time: "1:56 – 2:12",
+        time: "1:49 – 2:02",
         headline: "TÌM NGUỒN CHUẨN THẾ NÀO?",
         imgSrc: "media/illustrations/c1_s05_cliffhanger.png",
         imgAlt: "Câu hỏi chuyển tiếp tìm thông tin có cơ sở khoa học nhất",
-        sticker: "media/stickers/Transparent-05-Chong-Cam-Suy-Ngam.png",
+        sticker: "media/stickers/Transparent-06-Cam-Kinh-Lup-Kiem-Cuoi.png",
         spoken: "“Khi bài đứng đầu Google chưa chắc đã đúng, mà hỏi ngắn một câu cũng dễ gặp lời quảng cáo viết lại cho mượt. Vậy nếu muốn tìm được những thông tin có cơ sở khoa học nhất, mình cần làm thế nào?”"
       }
     ]
   },
 
-  /* -------------------- CLIP 2 (221,1s / 3:41 — S–C–Q người mua thật & Thực chiến Deep Research) -------------------- */
+  /* -------------------- CLIP 2 v3 (173,9s / 2:54 — Gọn nhanh, Neon Medium, Long Châu & Dịch PubMed) -------------------- */
   clip2Adult: {
     mp4Ready: true,
     src: "media/bai03-clip2-deep-research-adult-720p.mp4",
     poster: "media/poster-clip2-adult.jpg",
     vtt: "media/subtitles-clip2-adult.vtt",
-    durationLabel: "3:41",
-    previewNotice: "Clip 2 v2 (3:41) — Chạy Deep Research thật với S–C–Q người mua hàng, đọc ngang Nhà thuốc Long Châu & PubMed",
+    durationLabel: "2:54",
+    previewNotice: "Clip 2 (2:54) — Deep Research thật (Neon Medium), dặn 1 câu chỉnh kế hoạch, Đọc ngang Long Châu & dịch PubMed",
     chapters: [
-      { label: "0:00 · Hiểu đơn giản Deep Research", sec: 0, sceneIdx: 0 },
-      { label: "0:30 · Bật Deep Research (18+)", sec: 30.2, sceneIdx: 1 },
-      { label: "0:54 · Đặt đề bài S – C – Q", sec: 54.3, sceneIdx: 2 },
-      { label: "1:35 · Chỉnh sửa kế hoạch", sec: 95.2, sceneIdx: 3 },
-      { label: "2:20 · Mở báo cáo Gemini", sec: 139.8, sceneIdx: 4 },
-      { label: "2:42 · Đọc ngang Nhà thuốc Long Châu", sec: 162.1, sceneIdx: 5 },
-      { label: "2:57 · Đối chiếu đoạn gốc PubMed", sec: 176.5, sceneIdx: 6 },
-      { label: "3:11 · Thăm khám & 3 nhãn kiểm định", sec: 191.4, sceneIdx: 7 },
-      { label: "3:31 · Kết bài 3 bước", sec: 210.6, sceneIdx: 8 }
+      { label: "0:00 · Deep Research trong Gemini", sec: 0, sceneIdx: 0 },
+      { label: "0:23 · Bật Deep Research (Tư duy/Pro)", sec: 22.6, sceneIdx: 1 },
+      { label: "0:37 · Đặt đề bài gọn S – C – Q", sec: 36.8, sceneIdx: 2 },
+      { label: "1:01 · Chỉnh kế hoạch (dặn 1 câu)", sec: 60.7, sceneIdx: 3 },
+      { label: "1:26 · Mở báo cáo & nguồn Long Châu", sec: 86.4, sceneIdx: 4 },
+      { label: "1:50 · Đọc ngang Nhà thuốc Long Châu", sec: 109.6, sceneIdx: 5 },
+      { label: "2:01 · PubMed & Dịch tiếng Việt", sec: 121.3, sceneIdx: 6 },
+      { label: "2:23 · Bác sĩ nhi & 3 nhãn", sec: 143.3, sceneIdx: 7 },
+      { label: "2:44 · Kết bài 3 bước", sec: 163.8, sceneIdx: 8 }
     ],
     scenes: [
       {
         idx: 0,
         stepLabel: "Cảnh 1 / 9",
-        time: "0:00 – 0:30",
-        headline: "HIỂU ĐƠN GIẢN DEEP RESEARCH",
+        time: "0:00 – 0:23",
+        headline: "DEEP RESEARCH TRONG GEMINI",
         imgSrc: "media/illustrations/c2_s01_lecture_intro.png",
-        imgAlt: "Sơ đồ tối giản 3 bước Lập kế hoạch, Đọc nhiều nguồn, Viết báo cáo và dải Tự kiểm trước khi tin",
-        sticker: null,
-        spoken: "“Ở phần trước mình thấy: coi bài đầu hay hỏi ngắn đều chưa chắc chuẩn. Vậy muốn tìm tin có cơ sở khoa học nhất thì dùng gì? Trong Gemini có Deep Research, tức Nghiên cứu chuyên sâu. Hiểu đơn giản qua ba bước: máy tự lập kế hoạch trước khi tìm, tự đọc nhiều trang web rồi gom thành báo cáo có gắn nguồn. Và bước quan trọng nhất là mình tự kiểm lại trước khi tin. Mình cùng vào làm thử thực tế nhé.”"
+        imgAlt: "Xem trước giao diện Deep Research thật cùng 3 bước và Mình kiểm lại trước khi tin",
+        sticker: "media/stickers/Transparent-01-Chi-Tay-Dan-Chuyen.png",
+        spoken: "“Khi đã tự tìm trên mạng mà vẫn thấy rối, nhất là chuyện tốn tiền hay sức khỏe, bạn có thể dùng Deep Research trong Gemini. Hiểu đơn giản, đây là trợ lý tự lên kế hoạch, tự đọc hàng chục trang web rồi gom thành báo cáo có kèm nguồn — việc của mình là kiểm lại trước khi tin. Giờ mình thử chạy ngay một ca thực tế nhé.”"
       },
       {
         idx: 1,
         stepLabel: "Cảnh 2 / 9",
-        time: "0:30 – 0:54",
+        time: "0:23 – 0:37",
         headline: "MỞ DEEP RESEARCH TRÊN GEMINI",
         imgSrc: "media/illustrations/c2_s02_open_deep_research.png",
-        imgAlt: "Bố cục gemini.google.com trên máy tính chọn Pro hoặc Tư duy và bật More tools -> Deep Research",
+        imgAlt: "Bố cục gemini.google.com trên máy tính chọn Pro hoặc Tư duy (Neon Medium) và bật More tools -> Deep research",
         sticker: null,
-        spoken: "“Mở gemini.google.com trên máy tính, chọn mức mạnh nhất tài khoản có, như Pro hoặc Tư duy. Tính năng này cần tài khoản đủ 18 tuổi, học sinh ngồi làm cùng phụ huynh. Bấm dấu cộng, vào Công cụ khác — tức More tools — để bật Deep Research.”"
+        spoken: "“Vào Gemini trên máy tính, chọn mức Tư duy hoặc Pro để chạy sâu hơn. Bấm dấu cộng, vào Công cụ khác — tức More tools — rồi bật Deep research.”"
       },
       {
         idx: 2,
         stepLabel: "Cảnh 3 / 9",
-        time: "0:54 – 1:35",
-        headline: "ĐẶT ĐỀ BÀI S – C – Q",
+        time: "0:37 – 1:01",
+        headline: "ĐẶT ĐỀ BÀI GỌN S – C – Q",
         imgSrc: "media/illustrations/c2_s03_type_scq.png",
-        imgAlt: "Gõ đề bài theo góc nhìn phụ huynh 13 tuổi cân nhắc có nên mua viên uống tăng chiều cao không",
+        imgAlt: "Gõ đề bài gọn 3 ý khi đã tự tìm trên mạng nhưng hộp nào cũng đắt khó phân biệt quảng cáo",
         sticker: null,
-        spoken: "“Trước khi bấm chạy, mình đặt đề bài theo ba ý S, C, Q. Chữ S là Situation, tức Hoàn cảnh: con 13 tuổi, đang tuổi dậy thì, sức khỏe bình thường. Chữ C là Complication, tức Cái khó: trên mạng quảng cáo rất nhiều, hộp nào cũng đắt mà bài nào cũng khen, nên chưa biết có đáng mua không. Chữ Q là Question, tức Câu hỏi: tôi có nên mua cho con không, uống có giúp cao thêm thật không, khi nào mới cần bổ sung và nên làm gì trước khi mua? Xong rồi bấm gửi.”"
+        spoken: "“Mình đặt đề bài thật gọn theo ba ý. Hoàn cảnh: con 13 tuổi khỏe mạnh, tôi đã tự tìm trên mạng nhưng bài nào cũng khen. Cái khó: hộp nào cũng đắt, khó phân biệt đâu là quảng cáo. Câu hỏi: tôi có nên mua không, khi nào mới cần bổ sung, và nên làm gì trước khi mua? Bấm gửi,”"
       },
       {
         idx: 3,
         stepLabel: "Cảnh 4 / 9",
-        time: "1:35 – 2:19",
-        headline: "CHỈNH SỬA KẾ HOẠCH TRƯỚC",
+        time: "1:01 – 1:26",
+        headline: "CHỈNH KẾ HOẠCH (DẶN 1 CÂU)",
         imgSrc: "media/illustrations/c2_s04_edit_plan.png",
-        imgAlt: "Chỉnh sửa kế hoạch tách nguồn nghiên cứu độc lập khỏi trang bán hàng trước khi bấm Bắt đầu nghiên cứu",
+        imgAlt: "Bấm Chỉnh sửa kế hoạch dặn đúng 1 câu tách bài bán hàng lấy nghiên cứu độc lập",
         sticker: null,
-        spoken: "“Khoan bấm chạy vội! Máy vừa hiện thẻ Kế hoạch nghiên cứu. Vì bài bán hàng đông hơn bài nghiên cứu, nên ta bấm Chỉnh sửa kế hoạch để dặn máy ba việc trước khi tìm: Một là tách riêng nguồn nghiên cứu độc lập khỏi trang bán hàng, khi kết luận hiệu quả thì ưu tiên nguồn độc lập. Hai là mọi con số hiệu quả phải truy về tài liệu gốc, ghi rõ độ tuổi và trẻ khỏe mạnh hay đang thiếu chất. Ba là nêu rõ khi nào trẻ mới cần bổ sung, và cần hỏi bác sĩ hay xét nghiệm gì trước khi mua. Dặn xong mới bấm Bắt đầu nghiên cứu, chờ vài phút.”"
+        spoken: "“Gemini sẽ đưa ra kế hoạch nghiên cứu trước. Đừng bấm chạy vội — bấm Chỉnh sửa kế hoạch, rồi dặn đúng một câu ngắn: Tách riêng bài bán hàng ra, chỉ lấy nghiên cứu độc lập để kết luận cho tôi. Chỉ cần một câu dặn này để AI không vơ bài quảng cáo làm kết luận. Xong mới bấm Bắt đầu nghiên cứu và chờ vài phút.”"
       },
       {
         idx: 4,
         stepLabel: "Cảnh 5 / 9",
-        time: "2:19 – 2:42",
-        headline: "MỞ BÁO CÁO TRÊN GEMINI",
+        time: "1:26 – 1:50",
+        headline: "MỞ BÁO CÁO & SOI NGUỒN",
         imgSrc: "media/illustrations/c2_s05a_open_report.png",
-        imgAlt: "Bấm Open mở báo cáo thật kết luận trẻ 13 tuổi khỏe mạnh không nên mua và kiểm danh sách nguồn",
+        imgAlt: "Zoom phần kết luận không nên mua và danh sách nguồn thật có PubMed, Viện Dinh dưỡng và nhathuoclongchau.com.vn",
         sticker: null,
-        spoken: "“Xong việc, bấm Open để mở bản báo cáo bên khung phải. Ngay đầu báo cáo kết luận: trẻ 13 tuổi khỏe mạnh thì không nên mua. Nhưng đừng tin vội, kéo xuống danh sách nguồn để mình tự kiểm. Ngoài PubMed và Viện Dinh dưỡng, vẫn thấy xen vào các trang nhà thuốc bán hàng.”"
+        spoken: "“Xong việc, bấm Open mở báo cáo bên khung phải. Ngay đầu báo cáo kết luận: trẻ 13 tuổi khỏe mạnh thì không nên mua. Nhưng đừng tin vội, kéo xuống danh sách nguồn để mình tự kiểm. Ngoài PubMed và Viện Dinh dưỡng, vẫn thấy xen vào trang Nhà thuốc Long Châu đang bán sản phẩm.”"
       },
       {
         idx: 5,
         stepLabel: "Cảnh 6 / 9",
-        time: "2:42 – 2:57",
+        time: "1:50 – 2:01",
         headline: "ĐỌC NGANG TRA CHỦ TRANG",
         imgSrc: "media/illustrations/c2_s05b_lateral_tab.png",
         imgAlt: "Mở thẻ mới đọc ngang trang Nhà thuốc Long Châu có trong nguồn báo cáo",
         sticker: null,
-        spoken: "“Mở thẻ mới đọc ngang một trang nhà thuốc có trong nguồn báo cáo: thấy niêm yết giá bán hơn 1 triệu đồng kèm nút Chọn mua. Người bán vẫn có thể nói đúng, nhưng mình không dùng làm căn cứ duy nhất.”"
+        spoken: "“Mở thẻ mới đọc ngang chính trang đó: thấy niêm yết giá hơn 1 triệu đồng kèm nút Chọn mua. Người bán vẫn có thể nói đúng, nhưng mình không dùng làm căn cứ duy nhất.”"
       },
       {
         idx: 6,
         stepLabel: "Cảnh 7 / 9",
-        time: "2:57 – 3:12",
+        time: "2:01 – 2:23",
         headline: "ĐỐI CHIẾU ĐOẠN GỐC PUBMED",
         imgSrc: "media/illustrations/c2_s06a_pubmed_v07.png",
         zoomImgSrc: "media/illustrations/c2_s06a_pubmed_crop_1to1.png",
         zoomImgLabel: "Ảnh cắt 1:1 đoạn gốc PubMed thật (PMID 17636098 · Winzenberg et al., 2007)",
-        imgAlt: "Ảnh chụp thật trang PubMed PMID 17636098 tô vàng cụm There were no statistically significant effects of calcium supplementation",
+        imgAlt: "Zoom đoạn gốc PubMed kèm hướng dẫn chuột phải Dịch sang tiếng Việt và hộp bản dịch",
         sticker: null,
-        spoken: "“Mình mở sang đoạn gốc PubMed năm 2007 về bổ sung canxi, cùng đọc dòng kết quả xem ở trẻ khỏe mạnh thực tế ra sao nhé.” → [Dừng hình 6,35 giây đọc nguyên văn câu gốc tiếng Anh]"
+        spoken: "“Mình mở sang đoạn gốc PubMed năm 2007 về bổ sung canxi. Nếu gặp trang tiếng Anh, bạn bấm chuột phải chọn Dịch sang tiếng Việt trên trình duyệt — mình giữ nguyên dòng gốc kèm bản dịch ngay đây để bạn tự đọc kết quả ở trẻ khỏe mạnh nhé.” → [Dừng 6,1 giây đọc đối chiếu]"
       },
       {
         idx: 7,
         stepLabel: "Cảnh 8 / 9",
-        time: "3:12 – 3:31",
+        time: "2:23 – 2:44",
         headline: "BA NHÃN KIỂM ĐỊNH NGUỒN",
         imgSrc: "media/illustrations/c2_s06b_notebook_labels.png",
-        imgAlt: "Nhắc khám bác sĩ nhi nếu lo lắng và phân loại 3 nhãn Giữ, Chưa xác minh, Bỏ lưu Trang 11",
-        sticker: null,
-        spoken: "“Con khỏe, ăn ngủ và vận động đủ thì chưa cần mua viên uống. Nếu còn lo, hãy cho con đi khám bác sĩ nhi hoặc xét nghiệm trước. Ghi sổ ba nhãn: Giữ, Chưa xác minh, hoặc Bỏ. Lời quảng cáo thổi phồng bị Bỏ lưu Trang 11; câu khớp đoạn gốc mới Giữ.”"
+        imgAlt: "Nhắc khám bác sĩ nhi nếu lo lắng và phân loại 3 nhãn Giữ, Chưa xác minh, Bỏ lưu Trang 11 Hậu trường bắt lỗi",
+        sticker: "media/stickers/Transparent-06-Cam-Kinh-Lup-Kiem-Cuoi.png",
+        spoken: "“Con khỏe, ăn ngủ và vận động đủ thì chưa cần mua viên uống. Nếu còn lo, hãy cho con đi khám bác sĩ nhi hoặc xét nghiệm trước. Ghi sổ ba nhãn: Giữ, Chưa xác minh, hoặc Bỏ. Lời quảng cáo thổi phồng bị Bỏ lưu vào Trang 11 Hậu trường bắt lỗi; câu khớp đoạn gốc mới Giữ.”"
       },
       {
         idx: 8,
         stepLabel: "Cảnh 9 / 9",
-        time: "3:31 – 3:41",
+        time: "2:44 – 2:54",
         headline: "BA BƯỚC SĂN NGUỒN CHUẨN",
         imgSrc: "media/illustrations/c2_s07_outro.png",
-        imgAlt: "Màn hình Kết bài sơ đồ mũi tên ba bước săn nguồn chuẩn không chứa nhân vật",
+        imgAlt: "Màn hình Kết bài sơ đồ 3 bước săn nguồn chuẩn",
         sticker: null,
-        spoken: "“Nhớ ba bước gọn: chỉnh kế hoạch trước khi chạy, đọc ngang xem ai đứng sau, mở đoạn gốc mới gắn Giữ.”"
+        spoken: "“Nhớ ba bước gọn: dặn lọc nguồn trước khi chạy, đọc ngang xem ai đứng sau, và mở đoạn gốc mới gắn Giữ.”"
       }
     ]
   },
@@ -368,23 +368,23 @@ window.LESSON_DATA = {
     }
   ],
 
-  /* -------------------- HỒ SƠ THỰC HÀNH & LỆNH KẾ HOẠCH (ĐỒNG BỘ CLIP 2 V2) -------------------- */
+  /* -------------------- HỒ SƠ THỰC HÀNH & LỆNH KẾ HOẠCH (ĐỒNG BỘ CLIP 2 V3) -------------------- */
   planEditTemplate:
-    "1. Tách riêng nguồn nghiên cứu hoặc chuyên môn độc lập với trang có lợi ích bán hàng hay dịch vụ; khi kết luận có hiệu quả hay không, ưu tiên căn cứ trên nguồn độc lập. 2. Mọi con số về hiệu quả phải truy về tài liệu gốc, ghi rõ áp dụng cho trẻ bao nhiêu tuổi, khỏe mạnh hay đang thiếu chất. 3. Nêu rõ trường hợp nào trẻ mới thật sự cần bổ sung và cần hỏi bác sĩ hay xét nghiệm gì trước khi mua.",
+    "Tách riêng bài bán hàng ra, chỉ lấy nghiên cứu độc lập để kết luận cho tôi. (Nếu tìm sâu thêm về sức khỏe: yêu cầu nêu rõ độ tuổi đối tượng gốc và khi nào cần hỏi bác sĩ.)",
 
   suggestedTopicsAdult: [
-    "Con tôi 13 tuổi, đang tuổi dậy thì, sức khỏe bình thường — có nên mua viên uống tăng chiều cao không?",
-    "Đang tìm hiểu ứng dụng luyện trí nhớ 15 phút mỗi ngày cho việc học tập — có xứng đáng đóng phí không?",
-    "Đang chọn phần mềm bán hàng cho cửa hàng nhỏ — gói nào ổn định và chi phí thật ra sao?"
+    "Con 13 tuổi khỏe mạnh — đã tự tìm nhiều bài khen nhưng có nên mua viên uống tăng chiều cao không?",
+    "App luyện trí nhớ 15 phút/ngày — chứng cứ khoa học thật có giúp tăng điểm số không?",
+    "Phần mềm bán hàng cho cửa hàng nhỏ — chi phí thật & đánh giá độc lập thế nào?"
   ],
 
   samplePacks: [
     {
       id: "pack-01",
       tabLabel: "Hồ sơ 01 · Sức khỏe (Viên uống chiều cao)",
-      scqPrefill: "Con tôi 13 tuổi, đang tuổi dậy thì, sức khỏe bình thường.",
-      cPrefill: "Trên mạng quảng cáo viên uống tăng chiều cao rất nhiều, hộp nào cũng đắt mà bài nào cũng khen nên tôi không biết có đáng mua không.",
-      qPrefill: "Tôi có nên mua cho con không? Uống có giúp cao thêm thật không, khi nào mới cần bổ sung và nên làm gì trước khi mua?",
+      scqPrefill: "Con 13 tuổi khỏe mạnh, tôi đã tự tìm trên mạng nhưng bài nào cũng khen.",
+      cPrefill: "Hộp nào cũng đắt, khó phân biệt đâu là quảng cáo.",
+      qPrefill: "Có nên mua không? Khi nào cần bổ sung và nên làm gì trước khi mua?",
       pdfFile: "tai-lieu/01-Ho-so-Doi-chieu-Vien-uong-Chieu-cao-va-Nghien-cuu-Goc.pdf",
       mdFile: "tai-lieu/01-Ho-so-Doi-chieu-Vien-uong-Chieu-cao-va-Nghien-cuu-Goc.md",
       pdfTitle: "Tải Hồ sơ 01 · Viên uống chiều cao & 3 bài PubMed thật (.pdf)",
@@ -423,41 +423,41 @@ window.LESSON_DATA = {
     vtt: "media/subtitles-b2b-adult.vtt",
     badge: "CLIP MỞ RỘNG · 0:36",
     title: "Xuất báo cáo sang Google Docs (Bài 04) & Nghe Tổng quan bằng âm thanh",
-    previewNotice: "Bản xem trước Clip mở rộng (1:00) — Video & âm thanh máy tạo thật cập nhật khi phát hành",
+    previewNotice: "Clip mở rộng (0:36) — Xuất báo cáo sang Google Docs & dùng Tổng quan bằng âm thanh",
     scenes: [
       {
         idx: 0,
         label: "0:00 · Xuất sang Tài liệu",
         headline: "XUẤT SANG TÀI LIỆU GOOGLE DOCS",
         imgSrc: "media/illustrations/b2b_export_audio.png",
-        note: "Khung bố cục nút Chia sẻ và xuất -> Xuất sang Tài liệu góc trên phải báo cáo Deep Research.",
+        note: "Nút Chia sẻ và xuất -> Xuất sang Tài liệu góc trên phải báo cáo.",
         spoken: "“Khi đã kiểm kỹ con số rồi, làm sao đẩy sang Google Docs viết kịch bản bài sau? Góc trên báo cáo, bấm Chia sẻ và xuất rồi chọn Xuất sang Tài liệu để mở file Docs mới.”",
         sticker: "media/stickers/Transparent-04-Ghi-Chep-Nghi-Truoc.png"
       },
       {
         idx: 1,
-        label: "0:16 · Dán thẻ chống nhầm",
+        label: "0:12 · Dán thẻ chống nhầm",
         headline: "BÁO CÁO THÔ — CHƯA LỌC",
         imgSrc: "media/illustrations/b2b_export_audio.png",
-        note: "Mở tab Google Docs mới -> đặt Thẻ Hồ Sơ Dẫn Chứng Đã Kiểm (Giữ) ở dòng 1 trên cùng, ngay bên dưới gõ tiêu đề BÁO CÁO THÔ — CHƯA LỌC.",
+        note: "Đặt Thẻ Đã Kiểm [Giữ] ở dòng 1, dưới gõ BÁO CÁO THÔ — CHƯA LỌC.",
         spoken: "“Mẹo tránh nhầm: đặt thẻ dẫn chứng đã kiểm ở dòng một, ngay dưới gõ dòng Báo cáo thô chưa lọc nhé.”",
         sticker: null
       },
       {
         idx: 2,
-        label: "0:25 · Tổng quan âm thanh (12s)",
+        label: "0:20 · Tổng quan âm thanh",
         headline: "NGHE THỬ TỔNG QUAN ÂM THANH",
         imgSrc: "media/illustrations/b2b_export_audio.png",
-        note: "Bấm Tạo -> Tổng quan bằng âm thanh -> Bấm Play nghe thử 12,0 giây bản âm thanh thật do máy tạo ra (cập nhật âm thanh quay thật khi phát hành).",
-        spoken: "“Còn lúc đi đường mỏi mắt, bấm Tạo rồi chọn Tổng quan bằng âm thanh để nghe bản tóm tắt. Cùng nghe thử một đoạn âm thanh thật của máy tạo ra nhé!” → [Nghe âm thanh thật 12,0 giây]",
+        note: "Bấm Tạo -> Tổng quan bằng âm thanh để nghe bản tóm tắt khi rảnh tay.",
+        spoken: "“Còn lúc đi đường mỏi mắt, bấm Tạo rồi chọn Tổng quan bằng âm thanh để nghe bản tóm tắt.”",
         sticker: null
       },
       {
         idx: 3,
-        label: "0:50 · Dò lại đoạn gốc",
+        label: "0:28 · Dò lại đoạn gốc",
         headline: "DÒ LẠI ĐOẠN GỐC TRƯỚC KHI DÙNG",
         imgSrc: "media/illustrations/b2b_export_audio.png",
-        note: "Bản âm thanh giúp nghe nắm bức tranh chung, luôn dò lại con số trực tiếp với đoạn gốc trước khi trích.",
+        note: "Luôn dò lại con số trực tiếp với đoạn gốc trước khi trích dẫn.",
         spoken: "“Nghe xong nhớ dò lại số liệu với đoạn gốc chứ không dùng bản nghe để trích dẫn nhé.”",
         sticker: "media/stickers/Transparent-06-Cam-Kinh-Lup-Kiem-Cuoi.png"
       }

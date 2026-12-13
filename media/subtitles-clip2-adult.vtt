@@ -1,250 +1,217 @@
 WEBVTT
 
 1
-00:00:00.220 --> 00:00:01.590
-Ở phần trước mình thấy:
+00:00:00.220 --> 00:00:02.592
+Khi đã tự tìm trên mạng mà vẫn thấy rối,
 
 2
-00:00:01.840 --> 00:00:05.160
-coi bài đầu hay hỏi ngắn
-đều chưa chắc chuẩn.
+00:00:02.842 --> 00:00:05.154
+nhất là chuyện tốn tiền hay sức khỏe,
 
 3
-00:00:05.810 --> 00:00:09.100
-Vậy muốn tìm tin có cơ sở
-khoa học nhất thì dùng gì?
+00:00:05.454 --> 00:00:08.320
+bạn có thể dùng Deep Research
+trong Gemini.
 
 4
-00:00:09.750 --> 00:00:13.940
-Trong Gemini có Deep Research,
-tức Nghiên cứu chuyên sâu.
+00:00:08.940 --> 00:00:11.993
+Hiểu đơn giản, đây là trợ lý
+tự lên kế hoạch,
 
 5
-00:00:14.590 --> 00:00:16.290
-Hiểu đơn giản qua ba bước:
+00:00:12.293 --> 00:00:13.867
+tự đọc hàng chục trang web
 
 6
-00:00:16.540 --> 00:00:18.760
-máy tự lập kế hoạch trước khi tìm,
+00:00:14.117 --> 00:00:16.215
+rồi gom thành báo cáo có kèm nguồn —
 
 7
-00:00:19.380 --> 00:00:23.220
-tự đọc nhiều trang web
-rồi gom thành báo cáo có gắn nguồn.
+00:00:16.835 --> 00:00:19.337
+việc của mình là kiểm lại trước khi tin.
 
 8
-00:00:23.840 --> 00:00:27.270
-Và bước quan trọng nhất là
-mình tự kiểm lại trước khi tin.
+00:00:19.957 --> 00:00:22.244
+Giờ mình thử chạy ngay một ca thực tế nhé.
 
 9
-00:00:27.890 --> 00:00:29.760
-Mình cùng vào làm thử thực tế nhé.
+00:00:22.864 --> 00:00:24.463
+Vào Gemini trên máy tính,
 
 10
-00:00:30.460 --> 00:00:33.670
-Mở gemini.google.com trên máy tính,
+00:00:24.713 --> 00:00:27.748
+chọn mức Tư duy hoặc Pro
+để chạy sâu hơn.
 
 11
-00:00:35.520 --> 00:00:39.150
-chọn mức mạnh nhất tài khoản có,
-như Pro hoặc Tư duy.
+00:00:29.598 --> 00:00:30.654
+Bấm dấu cộng,
 
 12
-00:00:41.200 --> 00:00:43.770
-Tính năng này cần tài khoản đủ 18 tuổi,
+00:00:30.904 --> 00:00:33.784
+vào Công cụ khác — tức More tools —
 
 13
-00:00:44.070 --> 00:00:46.030
-học sinh ngồi làm cùng phụ huynh.
+00:00:34.184 --> 00:00:35.923
+rồi bật Deep research.
 
 14
-00:00:47.880 --> 00:00:53.300
-Bấm dấu cộng, vào Công cụ khác —
-tức More tools — để bật Deep Research.
+00:00:38.023 --> 00:00:40.348
+Mình đặt đề bài thật gọn theo ba ý.
 
 15
-00:00:56.050 --> 00:01:00.530
-Trước khi bấm chạy,
-mình đặt đề bài theo ba ý S, C, Q.
+00:00:40.898 --> 00:00:43.651
+Hoàn cảnh: con 13 tuổi khỏe mạnh,
 
 16
-00:01:01.250 --> 00:01:04.410
-Chữ S là Situation, tức Hoàn cảnh:
+00:00:43.901 --> 00:00:46.822
+tôi đã tự tìm trên mạng
+nhưng bài nào cũng khen.
 
 17
-00:01:04.760 --> 00:01:08.180
-con 13 tuổi, đang tuổi dậy thì,
-sức khỏe bình thường.
+00:00:47.472 --> 00:00:51.603
+Cái khó: hộp nào cũng đắt,
+khó phân biệt đâu là quảng cáo.
 
 18
-00:01:09.930 --> 00:01:13.060
-Chữ C là Complication, tức Cái khó:
+00:00:52.253 --> 00:00:54.558
+Câu hỏi: tôi có nên mua không,
 
 19
-00:01:13.410 --> 00:01:17.350
-trên mạng quảng cáo rất nhiều,
-hộp nào cũng đắt mà bài nào cũng khen,
-
-20
-00:01:18.000 --> 00:01:19.750
-nên chưa biết có đáng mua không.
-
-21
-00:01:21.500 --> 00:01:24.370
-Chữ Q là Question, tức Câu hỏi:
-
-22
-00:01:25.050 --> 00:01:28.570
-tôi có nên mua cho con không,
-uống có giúp cao thêm thật không,
-
-23
-00:01:28.920 --> 00:01:31.890
+00:00:54.808 --> 00:00:57.941
 khi nào mới cần bổ sung
 và nên làm gì trước khi mua?
 
+20
+00:00:58.791 --> 00:00:59.813
+Bấm gửi,
+
+21
+00:01:02.063 --> 00:01:04.423
+Gemini sẽ đưa ra
+kế hoạch nghiên cứu trước.
+
+22
+00:01:05.273 --> 00:01:08.024
+Đừng bấm chạy vội —
+bấm Chỉnh sửa kế hoạch,
+
+23
+00:01:09.574 --> 00:01:11.176
+rồi dặn đúng một câu ngắn:
+
 24
-00:01:32.840 --> 00:01:34.310
-Xong rồi bấm gửi.
+00:01:11.496 --> 00:01:15.476
+Tách riêng bài bán hàng ra,
+chỉ lấy nghiên cứu độc lập để kết luận.
 
 25
-00:01:37.260 --> 00:01:38.560
-Khoan bấm chạy vội!
+00:01:16.326 --> 00:01:20.195
+Chỉ cần một câu dặn này
+để AI không vơ bài quảng cáo.
 
 26
-00:01:38.860 --> 00:01:41.290
-Máy vừa hiện thẻ Kế hoạch nghiên cứu.
+00:01:20.895 --> 00:01:23.823
+Xong mới bấm Bắt đầu nghiên cứu
+và chờ vài phút.
 
 27
-00:01:42.440 --> 00:01:44.680
-Vì bài bán hàng đông hơn bài nghiên cứu,
+00:01:27.273 --> 00:01:30.610
+Xong việc, bấm Open
+mở báo cáo bên khung phải.
 
 28
-00:01:45.230 --> 00:01:48.760
-nên ta bấm Chỉnh sửa kế hoạch
-để dặn máy ba việc trước khi tìm:
-
-29
-00:01:50.110 --> 00:01:53.550
-Một là tách riêng nguồn nghiên cứu
-độc lập khỏi trang bán hàng,
-
-30
-00:01:53.870 --> 00:01:56.530
-khi kết luận hiệu quả thì ưu tiên
-nguồn độc lập.
-
-31
-00:01:58.080 --> 00:02:01.510
-Hai là mọi con số hiệu quả
-phải truy về tài liệu gốc,
-
-32
-00:02:01.830 --> 00:02:04.960
-ghi rõ độ tuổi và trẻ khỏe mạnh
-hay đang thiếu chất.
-
-33
-00:02:06.510 --> 00:02:09.780
-Ba là nêu rõ khi nào trẻ mới cần
-bổ sung,
-
-34
-00:02:10.100 --> 00:02:12.910
-và cần hỏi bác sĩ hay xét nghiệm gì
-trước khi mua.
-
-35
-00:02:14.460 --> 00:02:17.760
-Dặn xong mới bấm Bắt đầu nghiên cứu,
-chờ vài phút.
-
-36
-00:02:21.010 --> 00:02:24.570
-Xong việc, bấm Open để mở
-bản báo cáo bên khung phải.
-
-37
-00:02:27.020 --> 00:02:31.500
+00:01:32.810 --> 00:01:37.151
 Ngay đầu báo cáo kết luận:
 trẻ 13 tuổi khỏe mạnh thì không nên mua.
 
-38
-00:02:32.350 --> 00:02:36.040
+29
+00:01:37.951 --> 00:01:41.675
 Nhưng đừng tin vội,
 kéo xuống danh sách nguồn để mình tự kiểm.
 
-39
-00:02:36.890 --> 00:02:38.750
+30
+00:01:42.375 --> 00:01:44.310
 Ngoài PubMed và Viện Dinh dưỡng,
 
-40
-00:02:39.000 --> 00:02:41.420
-vẫn thấy xen vào các trang
-nhà thuốc bán hàng.
+31
+00:01:44.560 --> 00:01:47.800
+vẫn thấy xen vào trang
+Nhà thuốc Long Châu đang bán sản phẩm.
 
-41
-00:02:43.870 --> 00:02:47.340
-Mở thẻ mới đọc ngang một trang
-nhà thuốc có trong nguồn báo cáo:
+32
+00:01:50.550 --> 00:01:52.765
+Mở thẻ mới đọc ngang chính trang đó:
 
-42
-00:02:47.960 --> 00:02:51.380
-thấy niêm yết giá bán hơn 1 triệu đồng
+33
+00:01:53.165 --> 00:01:56.395
+thấy niêm yết giá hơn 1 triệu đồng
 kèm nút Chọn mua.
 
-43
-00:02:52.100 --> 00:02:55.900
+34
+00:01:57.095 --> 00:02:00.710
 Người bán vẫn có thể nói đúng,
 nhưng mình không dùng làm căn cứ duy nhất.
 
-44
-00:02:56.800 --> 00:03:00.660
-Mình mở sang đoạn gốc PubMed
-năm 2007 về bổ sung canxi,
+35
+00:02:01.560 --> 00:02:05.832
+Mình mở sang đoạn gốc PubMed năm 2007
+về bổ sung canxi.
 
-45
-00:03:01.560 --> 00:03:05.080
-cùng đọc dòng kết quả xem
-ở trẻ khỏe mạnh thực tế ra sao nhé.
+36
+00:02:06.732 --> 00:02:07.890
+Nếu gặp trang tiếng Anh,
 
-46
-00:03:11.430 --> 00:03:15.490
+37
+00:02:08.140 --> 00:02:11.295
+bạn bấm chuột phải chọn Dịch sang
+tiếng Việt trên trình duyệt —
+
+38
+00:02:12.195 --> 00:02:13.392
+mình giữ nguyên dòng gốc
+
+39
+00:02:13.642 --> 00:02:17.284
+kèm bản dịch ngay đây để bạn tự đọc
+kết quả ở trẻ khỏe mạnh nhé.
+
+40
+00:02:23.384 --> 00:02:27.393
 Con khỏe, ăn ngủ và vận động đủ
 thì chưa cần mua viên uống.
 
-47
-00:03:16.110 --> 00:03:19.850
+41
+00:02:27.943 --> 00:02:31.552
 Nếu còn lo, hãy cho con đi khám
 bác sĩ nhi hoặc xét nghiệm trước.
 
-48
-00:03:20.530 --> 00:03:24.550
+42
+00:02:32.202 --> 00:02:36.123
 Ghi sổ ba nhãn:
 Giữ, Chưa xác minh, hoặc Bỏ.
 
-49
-00:03:25.170 --> 00:03:28.200
+43
+00:02:36.773 --> 00:02:41.385
 Lời quảng cáo thổi phồng bị Bỏ
-lưu Trang 11;
+lưu vào Trang 11 Hậu trường bắt lỗi;
 
-50
-00:03:28.500 --> 00:03:30.530
+44
+00:02:41.785 --> 00:02:43.778
 câu khớp đoạn gốc mới Giữ.
 
-51
-00:03:31.530 --> 00:03:32.900
+45
+00:02:44.728 --> 00:02:45.990
 Nhớ ba bước gọn:
 
-52
-00:03:33.200 --> 00:03:34.790
-chỉnh kế hoạch trước khi chạy,
+46
+00:02:46.270 --> 00:02:47.899
+dặn lọc nguồn trước khi chạy,
 
-53
-00:03:35.170 --> 00:03:36.890
+47
+00:02:48.319 --> 00:02:49.930
 đọc ngang xem ai đứng sau,
 
-54
-00:03:37.270 --> 00:03:39.620
-mở đoạn gốc mới gắn Giữ.
+48
+00:02:50.350 --> 00:02:52.554
+và mở đoạn gốc mới gắn Giữ.
