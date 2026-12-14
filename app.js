@@ -10,7 +10,38 @@
 
   const DATA = window.LESSON_DATA || {};
   const STEPS = DATA.steps || [];
-  const STORAGE_KEY = DATA.storageKeyAdult || "hung_bai03dr_adult_v1";
+  function storageKeyFor(track) {
+    return track === "student"
+      ? (DATA.storageKeyStudent || "hung_bai03dr_student_v1")
+      : (DATA.storageKeyAdult || "hung_bai03dr_adult_v1");
+  }
+  function isStudent() {
+    return state.track === "student";
+  }
+  function activeClip1() {
+    return (isStudent() && DATA.clip1Student) ? DATA.clip1Student : (DATA.clip1Adult || {});
+  }
+  function activeClip2() {
+    return (isStudent() && DATA.clip2Student) ? DATA.clip2Student : (DATA.clip2Adult || {});
+  }
+  function activeQuestions(actIdx) {
+    const act = DATA.activities?.[actIdx];
+    if (!act) return [];
+    return (isStudent() && Array.isArray(act.questionsStudent)) ? act.questionsStudent : (act.questionsAdult || []);
+  }
+  function activeTopics() {
+    return (isStudent() && Array.isArray(DATA.suggestedTopicsStudent)) ? DATA.suggestedTopicsStudent : (DATA.suggestedTopicsAdult || []);
+  }
+  function activeSamplePacks() {
+    return (isStudent() && Array.isArray(DATA.samplePacksStudent)) ? DATA.samplePacksStudent : (DATA.samplePacks || []);
+  }
+  function stickerPath(file) {
+    if (isStudent()) {
+      return "media/stickers-student/" + file.replace(/^Sticker-/, "Transparent-");
+    }
+    return "media/stickers/" + file;
+  }
+  let lastTrackStorage = "adult";
 
   const BACKUP_SCHEMA = "hung-bai03dr-backup-v1";
   const LEGACY_SCHEMAS = new Set(["hung-bai03dr-backup-v0"]);
@@ -118,17 +149,22 @@
     return out;
   }
 
-  function sanitizeLocalStorageState(raw) {
+  function sanitizeLocalStorageState(raw, trackHint) {
     const clean = defaultState();
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return clean;
-    if (raw.track === "" || raw.track === "adult") clean.track = raw.track;
+    if (raw.track === "" || raw.track === "adult" || raw.track === "student") clean.track = raw.track;
+    const effTrack = (clean.track === "adult" || clean.track === "student") ? clean.track : (trackHint || "adult");
+    const c1Cfg = (effTrack === "student" && DATA.clip1Student) ? DATA.clip1Student : (DATA.clip1Adult || {});
+    const c2Cfg = (effTrack === "student" && DATA.clip2Student) ? DATA.clip2Student : (DATA.clip2Adult || {});
+    const q0Arr = (effTrack === "student" && DATA.activities?.[0]?.questionsStudent) ? DATA.activities[0].questionsStudent : (DATA.activities?.[0]?.questionsAdult || []);
+    const q1Arr = (effTrack === "student" && DATA.activities?.[1]?.questionsStudent) ? DATA.activities[1].questionsStudent : (DATA.activities?.[1]?.questionsAdult || []);
 
     const maxStep = Math.max(0, STEPS.length - 1);
-    const maxC1 = Math.max(0, (DATA.clip1Adult?.scenes || []).length - 1);
-    const maxC2 = Math.max(0, (DATA.clip2Adult?.scenes || []).length - 1);
+    const maxC1 = Math.max(0, (c1Cfg.scenes || []).length - 1);
+    const maxC2 = Math.max(0, (c2Cfg.scenes || []).length - 1);
     const maxB2b = Math.max(0, (DATA.b2bClipAdult?.scenes || []).length - 1);
-    const maxQ0 = Math.max(0, (DATA.activities?.[0]?.questionsAdult || []).length - 1);
-    const maxQ1 = Math.max(0, (DATA.activities?.[1]?.questionsAdult || []).length - 1);
+    const maxQ0 = Math.max(0, q0Arr.length - 1);
+    const maxQ1 = Math.max(0, q1Arr.length - 1);
 
     if (Number.isInteger(raw.stepIndex) && raw.stepIndex >= 0 && raw.stepIndex <= maxStep) clean.stepIndex = raw.stepIndex;
     if (Number.isInteger(raw.clip1SceneIndex) && raw.clip1SceneIndex >= 0 && raw.clip1SceneIndex <= maxC1) clean.clip1SceneIndex = raw.clip1SceneIndex;
@@ -180,12 +216,12 @@
 
   let storageHealthy = probeStorageHealth();
   let warnedStorageFailure = false;
-  let state = loadState();
+  let state = loadInitialState();
   let quizGuardMsg = "";
 
   function probeStorageHealth() {
     try {
-      const probeKey = STORAGE_KEY + "__probe";
+      const probeKey = storageKeyFor("adult") + "__probe";
       localStorage.setItem(probeKey, "1");
       localStorage.removeItem(probeKey);
       return true;
@@ -194,14 +230,26 @@
     }
   }
 
-  function loadState() {
+  function loadStateFor(track) {
+    const key = storageKeyFor(track);
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) return sanitizeLocalStorageState(JSON.parse(raw));
+      const raw = localStorage.getItem(key);
+      if (raw) return sanitizeLocalStorageState(JSON.parse(raw), track);
     } catch (e) {
       storageHealthy = false;
     }
     return defaultState();
+  }
+
+  function loadInitialState() {
+    const s = loadStateFor("student");
+    if (s.track === "student") {
+      lastTrackStorage = "student";
+      return s;
+    }
+    const a = loadStateFor("adult");
+    lastTrackStorage = "adult";
+    return a;
   }
 
   function updateDockStorageStatus() {
@@ -217,8 +265,10 @@
   }
 
   function saveState() {
+    const targetTrack = (state.track === "student" || state.track === "adult") ? state.track : lastTrackStorage;
+    lastTrackStorage = targetTrack;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(storageKeyFor(targetTrack), JSON.stringify(state));
       storageHealthy = true;
       updateDockStorageStatus();
       return true;
@@ -389,6 +439,17 @@
     render();
   }
 
+  function selectTrack(trackId) {
+    const nextTrack = trackId === "student" ? "student" : "adult";
+    lastTrackStorage = nextTrack;
+    const loaded = loadStateFor(nextTrack);
+    loaded.track = nextTrack;
+    state = loaded;
+    saveState();
+    goStep(0);
+  }
+
+  let suppressHashChange = false;
   function goStep(idx) {
     stopStoryboardPlayback(true);
     exitTheaterIfActive();
@@ -396,10 +457,15 @@
     const t = document.getElementById("toast");
     if (t) t.hidden = true;
     const bounded = Math.max(0, Math.min(STEPS.length - 1, idx));
-    state.track = "adult";
+    if (state.track !== "student") state.track = "adult";
+    lastTrackStorage = state.track;
     state.stepIndex = bounded;
     saveState();
-    location.hash = "#/" + STEPS[bounded].id;
+    const nextHash = "#/" + STEPS[bounded].id;
+    if (location.hash !== nextHash) {
+      suppressHashChange = true;
+      location.hash = nextHash;
+    }
     render();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -566,7 +632,7 @@
     if (dock) dock.hidden = false;
     if (badge) {
       badge.hidden = false;
-      badge.textContent = "Người lớn";
+      badge.textContent = isStudent() ? "Học sinh" : "Người lớn";
     }
 
     if (segWrap) {
@@ -596,7 +662,7 @@
     const isQuizStep = stepId === "tram-doan" || stepId === "ban-le";
     const actIdx = stepId === "tram-doan" ? 0 : stepId === "ban-le" ? 1 : -1;
     const subKey = stepId === "tram-doan" ? "quiz0SubIndex" : "quiz1SubIndex";
-    const qs = actIdx >= 0 ? (DATA.activities?.[actIdx]?.questionsAdult || []) : [];
+    const qs = actIdx >= 0 ? activeQuestions(actIdx) : [];
     const qIdx = isQuizStep ? Math.max(0, Math.min(qs.length - 1, state[subKey] || 0)) : 0;
 
     if (prevBtn) {
@@ -710,11 +776,11 @@
             role: "button",
             tabindex: "0",
             "aria-label": adultCard.badge + " — " + adultCard.title,
-            onClick: () => goStep(0),
+            onClick: () => selectTrack("adult"),
             onKeydown: (e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
-                goStep(0);
+                selectTrack("adult");
               }
             }
           },
@@ -742,24 +808,40 @@
         ),
         h(
           "article",
-          { className: "b03-track-card disabled-track", "aria-disabled": "true" },
+          {
+            className: "b03-track-card active-track",
+            role: "button",
+            tabindex: "0",
+            "aria-label": studentCard.badge + " — " + studentCard.title,
+            onClick: () => selectTrack("student"),
+            onKeydown: (e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                selectTrack("student");
+              }
+            }
+          },
           h(
             "div",
             { className: "b03-track-top" },
             h(
               "div",
               null,
-              h("span", { className: "b03-eyebrow", style: "background:var(--surface);color:var(--ink-muted);border-color:var(--border);" }, studentCard.badge),
-              h("h2", { style: "font-size:20.5px;font-weight:800;line-height:1.34;margin:6px 0 0;color:var(--ink-secondary);" }, studentCard.title)
+              h("span", { className: "b03-eyebrow" }, studentCard.badge),
+              h("h2", { style: "font-size:20.5px;font-weight:800;line-height:1.34;margin:6px 0 0;" }, studentCard.title)
             ),
             h("img", {
               className: "b03-sticker-avatar",
-              style: "opacity:0.45;filter:grayscale(65%);",
-              src: "media/stickers/Transparent-04-Ghi-Chep-Nghi-Truoc.png",
-              alt: "Nhánh Học sinh đang hoàn thiện"
+              src: "media/stickers-student/Transparent-07-Vay-Chao-Than-Thien.png",
+              alt: "Nhân vật đồng hành nhánh Học sinh"
             })
           ),
-          h("div", { className: "b03-track-footer", style: "color:var(--ink-muted);" }, h("span", null, studentCard.meta))
+          h(
+            "div",
+            { className: "b03-track-footer" },
+            h("span", null, studentCard.meta),
+            h("span", { className: "b03-arrow-circle", "aria-hidden": "true" }, "→")
+          )
         )
       )
     );
@@ -1003,7 +1085,7 @@
 
   /* -------------------- TRANG 1 / 6: CLIP 1 CƠ CHẾ SEO & HỎI NGẮN AI -------------------- */
   function renderStep1() {
-    const vidCfg = DATA.clip1Adult || {};
+    const vidCfg = activeClip1();
     return h(
       "div",
       { className: "b03-container" },
@@ -1032,7 +1114,7 @@
 
   /* -------------------- COMPONENT QUIZ DÙNG CHUNG TRANG 2 (TRẠM ĐOÁN) & TRANG 4 (BẢN LỀ) -------------------- */
   function renderQuizStep(actIdx, subKey, stepTitle, eyebrowLabel) {
-    const qs = DATA.activities?.[actIdx]?.questionsAdult || [];
+    const qs = activeQuestions(actIdx);
     const qIdx = Math.max(0, Math.min(qs.length - 1, state[subKey] || 0));
     const q = qs[qIdx];
     const picked = state.quizAnswers[q.id];
@@ -1113,7 +1195,7 @@
               h(
                 "div",
                 { className: "b03-feedback-box " + (isCorrect ? "ok" : "retry"), role: "status", style: "margin:2px 0 6px;" },
-                !isCorrect ? h("img", { src: "media/stickers/Transparent-03-Giat-Minh-Phat-Hien-Bay.png", alt: "Lưu ý hiểu nhầm", style: "width:42px;height:auto;flex-shrink:0;" }) : null,
+                !isCorrect ? h("img", { src: stickerPath("Transparent-03-Giat-Minh-Phat-Hien-Bay.png"), alt: "Lưu ý hiểu nhầm", style: "width:42px;height:auto;flex-shrink:0;" }) : null,
                 h("div", null, h("strong", null, isCorrect ? "✓ Chuẩn xác: " : "💡 Chưa trúng ý cốt lõi — hãy chọn lại: "), q.explanations[picked])
               )
             ];
@@ -1129,7 +1211,16 @@
 
   /* -------------------- TRANG 3 / 6: CLIP 2 BÀI GIẢNG & THỰC CHIẾN DEEP RESEARCH -------------------- */
   function renderStep4() {
-    const vidCfg = DATA.clip2Adult || {};
+    const vidCfg = activeClip2();
+    const scienceItems = [
+      h("li", null, h("strong", null, "Wineburg & McGrew (2019 · Teachers College Record, 121(11), 1–40 · DOI: 10.1177/016146811912101102): "), "Chuyên gia kiểm chứng tin không đọc dọc giao diện tự giới thiệu của trang lạ, mà mở tab mới tra xem bên ngoài nói gì về chủ thể đứng sau trang đó rồi đối chiếu sang nguồn độc lập."),
+      h("li", null, h("strong", null, "McGrew et al. (2018 · TRSE, 46(2), 165–193) & Wineburg et al. (2022 · JEP, 114(5), 893–909 · DOI: 10.1037/edu0000740): "), "Thử nghiệm thực địa toàn học khu chứng minh 3 câu hỏi cốt lõi (Ai đứng sau? Bằng chứng là gì? Nguồn độc lập khác nói gì?) giúp người học cải thiện rõ kỹ năng kiểm nguồn trên Internet mở.")
+    ];
+    if (!isStudent()) {
+      scienceItems.push(
+        h("li", null, h("strong", null, "Quy định tài khoản 18+ (Google Help 15719111): "), "Deep Research yêu cầu tài khoản Google đủ 18 tuổi, mất khoảng 5–10 phút để hoàn tất; học sinh dưới 18 tuổi thực hành cùng phụ huynh trên tài khoản 18+ của phụ huynh.")
+      );
+    }
     return h(
       "div",
       { className: "b03-container" },
@@ -1137,7 +1228,7 @@
       h(
         "div",
         { className: "b03-card" },
-        h("span", { className: "b03-eyebrow" }, `Trang 3 / 6 · Clip 2: Thực chiến Deep Research & Đọc ngang (${vidCfg.durationLabel || "3:41"})`),
+        h("span", { className: "b03-eyebrow" }, `Trang 3 / 6 · Clip 2: Thực chiến Deep Research & Đọc ngang (${vidCfg.durationLabel || "2:50"})`),
         h("h1", { style: "font-size:19px;font-weight:800;margin:2px 0 8px;line-height:1.28;" }, "Dùng Deep Research có Chỉnh sửa kế hoạch, Đọc ngang tra chủ trang & Mở đoạn gốc"),
         renderClipPlayerStage(vidCfg, "clip2SceneIndex", 2),
         h(
@@ -1145,19 +1236,15 @@
           { className: "b03-medical-banner" },
           "🩺 ",
           h("strong", null, "Lưu ý an toàn y tế: "),
-          "Bài học hướng dẫn cách kiểm chứng nguồn thông tin, không thay thế tư vấn y khoa và không khuyên dùng hay ngừng bất kỳ sản phẩm nào. Trẻ có nhu cầu dinh dưỡng hoặc chậm lớn cần bác sĩ thăm khám."
+          isStudent()
+            ? "Bài học hướng dẫn cách kiểm chứng nguồn thông tin, không thay thế tư vấn y khoa và không khuyên dùng hay ngừng bất kỳ sản phẩm nào. Nếu còn lo lắng về dinh dưỡng hoặc chiều cao, hãy đi khám bác sĩ hoặc xét nghiệm trước."
+            : "Bài học hướng dẫn cách kiểm chứng nguồn thông tin, không thay thế tư vấn y khoa và không khuyên dùng hay ngừng bất kỳ sản phẩm nào. Trẻ có nhu cầu dinh dưỡng hoặc chậm lớn cần bác sĩ thăm khám."
         ),
         h(
           "details",
           { className: "b03-science-details" },
           h("summary", null, "🔬 Vì sao Đọc ngang (Lateral Reading) thắng cách đọc kỹ từng chữ trên một trang lạ? (Tầng 2 ▾)"),
-          h(
-            "ul",
-            null,
-            h("li", null, h("strong", null, "Wineburg & McGrew (2019 · Teachers College Record, 121(11), 1–40 · DOI: 10.1177/016146811912101102): "), "Chuyên gia kiểm chứng tin không đọc dọc giao diện tự giới thiệu của trang lạ, mà mở tab mới tra xem bên ngoài nói gì về chủ thể đứng sau trang đó rồi đối chiếu sang nguồn độc lập."),
-            h("li", null, h("strong", null, "McGrew et al. (2018 · TRSE, 46(2), 165–193) & Wineburg et al. (2022 · JEP, 114(5), 893–909 · DOI: 10.1037/edu0000740): "), "Thử nghiệm thực địa toàn học khu chứng minh 3 câu hỏi cốt lõi (Ai đứng sau? Bằng chứng là gì? Nguồn độc lập khác nói gì?) giúp người học cải thiện rõ kỹ năng kiểm nguồn trên Internet mở."),
-            h("li", null, h("strong", null, "Quy định tài khoản 18+ (Google Help 15719111): "), "Deep Research yêu cầu tài khoản Google đủ 18 tuổi, mất khoảng 5–10 phút để hoàn tất; học sinh dưới 18 tuổi thực hành cùng phụ huynh trên tài khoản 18+ của phụ huynh.")
-          )
+          h("ul", null, ...scienceItems)
         )
       )
     );
@@ -1170,8 +1257,8 @@
   /* -------------------- TRANG 5 / 6: XƯỞNG VIỆC THẬT (3 KHỐI 5A/5B/5C · ĐÚNG 1 NÚT CHÉP GIA SƯ) -------------------- */
   function renderStep6() {
     const curTab = VALID_TABS.has(state.workshopTab) ? state.workshopTab : "do-an-rieng";
-    const topics = DATA.suggestedTopicsAdult || [];
-    const packs = DATA.samplePacks || [];
+    const topics = activeTopics();
+    const packs = activeSamplePacks();
 
     const tabsBar = h(
       "div",
@@ -1317,9 +1404,9 @@
             "div",
             null,
             h("span", { className: "b03-eyebrow" }, "Trang 5 / 6 · Bước 1/3: Mở công cụ 30 giây & Chọn đường làm việc"),
-            h("h1", { style: "font-size:21px;font-weight:800;margin:2px 0 4px;" }, "Mở Deep Research trên máy tính (tài khoản 18+) & Chọn chủ đề")
+            h("h1", { style: "font-size:21px;font-weight:800;margin:2px 0 4px;" }, isStudent() ? "Mở Deep Research trên máy tính & Chọn chủ đề" : "Mở Deep Research trên máy tính (tài khoản 18+) & Chọn chủ đề")
           ),
-          h("img", { className: "b03-sticker-inline", src: "media/stickers/Sticker-04-Ghi-Chep-Nghi-Truoc.png", alt: "Chuẩn bị nghiên cứu" })
+          h("img", { className: "b03-sticker-inline", src: stickerPath("Sticker-04-Ghi-Chep-Nghi-Truoc.png"), alt: "Chuẩn bị nghiên cứu" })
         ),
         h(
           "p",
@@ -1330,7 +1417,9 @@
           h("strong", null, "Tư duy / Pro"),
           " → ",
           h("strong", null, "+ → Công cụ khác → Deep Research"),
-          " (tài khoản 18+, chờ vài phút)."
+          isStudent()
+            ? " (chờ vài phút). Nếu chưa thấy mục này, mở ngay Tab 3 · 3 Hồ sơ mẫu."
+            : " (tài khoản 18+, chờ vài phút)."
         ),
         tabsBar,
         tabPanel
@@ -1351,7 +1440,9 @@
             id: "b03-chude",
             className: "b03-input",
             maxlength: MAX_TEXT_LEN,
-            placeholder: "VD: Dinh dưỡng tuổi dậy thì / So sánh phần mềm bán hàng",
+            placeholder: isStudent()
+              ? "VD: Dinh dưỡng tuổi dậy thì / Ứng dụng luyện trí nhớ"
+              : "VD: Dinh dưỡng tuổi dậy thì / So sánh phần mềm bán hàng",
             value: state.chuDe,
             onInput: (e) => {
               state.chuDe = e.target.value;
@@ -1369,7 +1460,9 @@
             className: "b03-textarea",
             rows: 2,
             maxlength: MAX_TEXT_LEN,
-            placeholder: "VD: Đang tìm hiểu viên uống bổ sung canxi và kẽm cho con tuổi dậy thì.",
+            placeholder: isStudent()
+              ? "VD: Mình 13 tuổi, ăn ngủ và chơi thể thao bình thường, đang tìm hiểu về..."
+              : "VD: Đang tìm hiểu viên uống bổ sung canxi và kẽm cho con tuổi dậy thì.",
             value: state.scqS,
             onInput: (e) => {
               state.scqS = e.target.value;
@@ -1453,7 +1546,7 @@
             h("span", { className: "b03-eyebrow" }, "Bước 3/3 · Mình kiểm cuối: Bảng 5 cột (5–7 dòng) & Cặp Trang 11"),
             h("h2", { style: "font-size:18.5px;font-weight:800;margin:2px 0 4px;" }, "Đọc ngang tra chủ trang · Mở đoạn gốc · Chia 3 nhóm (Giữ lại dùng / Khoanh xem thêm / Bỏ qua)")
           ),
-          h("img", { className: "b03-sticker-inline", src: "media/stickers/Sticker-06-Cam-Kinh-Lup-Kiem-Cuoi.png", alt: "Kiểm cuối 3 nhóm" })
+          h("img", { className: "b03-sticker-inline", src: stickerPath("Sticker-06-Cam-Kinh-Lup-Kiem-Cuoi.png"), alt: "Kiểm cuối 3 nhóm" })
         ),
         h(
           "div",
@@ -1881,7 +1974,7 @@
             h("span", { className: "b03-eyebrow" }, "Trang 6 / 6 · Đúc kết 4F & Thẻ Hồ Sơ Dẫn Chứng"),
             h("h1", { style: "font-size:21px;font-weight:800;margin:2px 0 0;" }, "Ghi đúc kết 4F & Mang Thẻ sạch bẫy SEO sang Bài 04")
           ),
-          h("img", { className: "b03-sticker-inline", src: "media/stickers/Sticker-05-Chong-Cam-Suy-Ngam.png", alt: "Suy ngẫm 4F" })
+          h("img", { className: "b03-sticker-inline", src: stickerPath("Sticker-05-Chong-Cam-Suy-Ngam.png"), alt: "Suy ngẫm 4F" })
         ),
         ...fields.map((f) =>
           h(
@@ -1915,7 +2008,7 @@
             h("span", { className: "b03-eyebrow" }, "Mảnh ghép Đồ án cuối khóa #3"),
             h("h2", { style: "font-size:20px;font-weight:800;margin:2px 0 4px;" }, "Thẻ “Hồ Sơ Dẫn Chứng & Số Liệu Thực Tế Sạch Bẫy SEO”")
           ),
-          h("img", { className: "b03-sticker-avatar", src: "media/stickers/Transparent-08-Hai-Tay-Gio-Like.png", alt: "Hoàn thành Bài 03" })
+          h("img", { className: "b03-sticker-avatar", src: stickerPath("Transparent-08-Hai-Tay-Gio-Like.png"), alt: "Hoàn thành Bài 03" })
         ),
         h(
           "div",
@@ -1990,9 +2083,12 @@
       try {
         const parsed = JSON.parse(String(reader.result || ""));
         const validatedNext = validateStrictBackupPayload(parsed);
-        if (hasAnyUserWork(state)) {
-          if (!confirm("Bài đang làm hiện tại sẽ bị thay thế bằng bản sao lưu. Bạn có chắc muốn tiếp tục?")) return;
+        const targetTrack = (validatedNext.track === "student" || validatedNext.track === "adult") ? validatedNext.track : lastTrackStorage;
+        const targetExisting = loadStateFor(targetTrack);
+        if (hasAnyUserWork(state) || hasAnyUserWork(targetExisting)) {
+          if (!confirm("Bài đang làm hiện tại (hoặc nhánh đích trong bản sao lưu) sẽ bị thay thế. Bạn có chắc muốn tiếp tục?")) return;
         }
+        if (validatedNext.track === "student" || validatedNext.track === "adult") lastTrackStorage = validatedNext.track;
         state = validatedNext;
         saveState();
         location.hash = state.track ? "#/" + STEPS[state.stepIndex].id : "#/chon-hanh-trinh";
@@ -2025,7 +2121,7 @@
     const targetHash = hash === "cong-tac" ? "tram-doan" : hash;
     const idx = STEPS.findIndex((s) => s.id === targetHash);
     if (idx >= 0) {
-      if (!state.track) state.track = "adult";
+      if (!state.track) state.track = lastTrackStorage || "adult";
       state.stepIndex = idx;
     }
   }
@@ -2071,6 +2167,10 @@
   });
 
   window.addEventListener("hashchange", () => {
+    if (suppressHashChange) {
+      suppressHashChange = false;
+      return;
+    }
     stopStoryboardPlayback(true);
     syncRouteFromHash();
     render();
@@ -2090,8 +2190,9 @@
     }
     document.getElementById("reset-btn")?.addEventListener("click", () => {
       if (confirm("Xóa toàn bộ nội dung đang lưu trên trình duyệt này để làm lại từ đầu?")) {
+        const keyToClear = storageKeyFor(state.track === "student" ? "student" : lastTrackStorage);
         try {
-          localStorage.removeItem(STORAGE_KEY);
+          localStorage.removeItem(keyToClear);
         } catch (e) {}
         state = defaultState();
         location.hash = "#/chon-hanh-trinh";
