@@ -24,10 +24,11 @@
   function activeClip2() {
     return (isStudent() && DATA.clip2Student) ? DATA.clip2Student : (DATA.clip2Adult || {});
   }
-  function activeQuestions(actIdx) {
+  function activeQuestions(actIdx, tr) {
     const act = DATA.activities?.[actIdx];
     if (!act) return [];
-    return (isStudent() && Array.isArray(act.questionsStudent)) ? act.questionsStudent : (act.questionsAdult || []);
+    const stu = typeof tr === "string" ? tr === "student" : isStudent();
+    return (stu && Array.isArray(act.questionsStudent)) ? act.questionsStudent : (act.questionsAdult || []);
   }
   function activeTopics() {
     return (isStudent() && Array.isArray(DATA.suggestedTopicsStudent)) ? DATA.suggestedTopicsStudent : (DATA.suggestedTopicsAdult || []);
@@ -257,7 +258,7 @@
     if (!dockStatus) return;
     if (storageHealthy) {
       dockStatus.style.color = "";
-      dockStatus.textContent = `Trang ${state.stepIndex + 1}/${STEPS.length} · Tự lưu trên trình duyệt này`;
+      dockStatus.textContent = "✓ Tự lưu trên trình duyệt";
     } else {
       dockStatus.style.color = "var(--warn)";
       dockStatus.textContent = "⚠️ Chặn tự lưu — hãy bấm Sao lưu (.json)";
@@ -439,14 +440,48 @@
     render();
   }
 
+  function isStepGatePassed(stepIdx, st) {
+    const target = st || state;
+    if (!target) return true;
+    if (stepIdx === 1) {
+      const qs = activeQuestions(0, target.track);
+      return qs.length > 0 && qs.every((item) => target.quizAnswers && target.quizAnswers[item.id] === item.answer);
+    }
+    if (stepIdx === 3) {
+      const qs = activeQuestions(1, target.track);
+      return qs.length > 0 && qs.every((item) => target.quizAnswers && target.quizAnswers[item.id] === item.answer);
+    }
+    if (stepIdx === 4) {
+      return isWorkshopComplete(target);
+    }
+    return true;
+  }
+
+  function getMaxUnlockedStepIndex(st) {
+    const target = st || state;
+    if (!target || !STEPS.length) return 0;
+    for (let i = 0; i < STEPS.length; i++) {
+      if (!isStepGatePassed(i, target)) {
+        return i;
+      }
+    }
+    return STEPS.length - 1;
+  }
+
+  function getLockedStepMessage(targetIdx, maxUnlocked) {
+    return `🔒 Hãy hoàn thành xong “${STEPS[maxUnlocked]?.shortTitle || `Trang ${maxUnlocked + 1}`}” trước để mở Trang ${targetIdx + 1} nhé!`;
+  }
+
   function selectTrack(trackId) {
     const nextTrack = trackId === "student" ? "student" : "adult";
     lastTrackStorage = nextTrack;
     const loaded = loadStateFor(nextTrack);
     loaded.track = nextTrack;
+    const maxUnlocked = getMaxUnlockedStepIndex(loaded);
+    loaded.stepIndex = Math.max(0, Math.min(maxUnlocked, loaded.stepIndex || 0));
     state = loaded;
     saveState();
-    goStep(0);
+    goStep(state.stepIndex);
   }
 
   let suppressHashChange = false;
@@ -459,6 +494,11 @@
     const bounded = Math.max(0, Math.min(STEPS.length - 1, idx));
     if (state.track !== "student") state.track = "adult";
     lastTrackStorage = state.track;
+    const maxUnlocked = getMaxUnlockedStepIndex(state);
+    if (bounded > maxUnlocked) {
+      showToast(getLockedStepMessage(bounded, maxUnlocked));
+      return;
+    }
     state.stepIndex = bounded;
     saveState();
     const nextHash = "#/" + STEPS[bounded].id;
@@ -535,18 +575,47 @@
     return verifiedRows.length >= 1 && st.page11Before.trim().length > 0 && st.page11After.trim().length > 0;
   }
 
+  let workshopPhase = 0;
+  let workshopSourcePicked = false;
+  let workshopLastCoachKey = "";
+
+  function resolveWorkshopPhase() {
+    if (workshopPhase === 1 || workshopPhase === 2 || workshopPhase === 3) return workshopPhase;
+    const hasScq = Boolean(state.scqS.trim() && state.scqC.trim() && state.scqQ.trim());
+    if (hasScq || (state.evidenceRows || []).some((r) => isEvidenceRowVerified(r)) || state.page11Before.trim() || state.page11After.trim()) {
+      workshopPhase = 3;
+    } else if (state.chuDe.trim() || state.scqS.trim() || state.scqC.trim() || state.duDoan.trim()) {
+      workshopPhase = 2;
+    } else {
+      workshopPhase = 1;
+    }
+    return workshopPhase;
+  }
+
   function focusFirstIncompleteWorkshopField() {
     const focusAndScroll = (id, msg) => {
       showToast(msg);
-      const el = document.getElementById(id);
-      if (el) {
-        el.focus();
-        el.scrollIntoView({ block: "center", behavior: "smooth" });
-      }
+      setTimeout(() => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.focus();
+          el.scrollIntoView({ block: "center", behavior: "smooth" });
+        }
+      }, 45);
     };
-    if (!state.scqS.trim()) return focusAndScroll("b03-scq-s", "👆 Hãy điền Ô S (Hoàn cảnh) ở Bước 2/3 trước khi đi tiếp.");
-    if (!state.scqC.trim()) return focusAndScroll("b03-scq-c", "👆 Hãy điền Ô C (Cái khó) ở Bước 2/3 trước khi đi tiếp.");
-    if (!state.scqQ.trim()) return focusAndScroll("b03-scq-q", "👆 Hãy điền Ô Q (Câu hỏi) ở Bước 2/3 trước khi đi tiếp.");
+    if (!state.scqS.trim() || !state.scqC.trim() || !state.scqQ.trim()) {
+      if (resolveWorkshopPhase() !== 2) {
+        workshopPhase = 2;
+        render();
+      }
+      if (!state.scqS.trim()) return focusAndScroll("b03-scq-s", "👆 Hãy điền Ô S (Hoàn cảnh) ở Bước 2/3 trước khi đi tiếp.");
+      if (!state.scqC.trim()) return focusAndScroll("b03-scq-c", "👆 Hãy điền Ô C (Cái khó) ở Bước 2/3 trước khi đi tiếp.");
+      return focusAndScroll("b03-scq-q", "👆 Hãy điền Ô Q (Câu hỏi) ở Bước 2/3 trước khi đi tiếp.");
+    }
+    if (resolveWorkshopPhase() !== 3) {
+      workshopPhase = 3;
+      render();
+    }
     const firstValid = (state.evidenceRows || []).some((r) => isEvidenceRowVerified(r));
     if (!firstValid) {
       return focusAndScroll("b03-row-0-claim", "👆 Hãy điền ít nhất 1 dòng đủ Ý, Link & Chủ trang, Nguồn kiểm chéo (hoặc tích trang chính chủ về giá) và Đoạn gốc.");
@@ -615,45 +684,230 @@
     );
   }
 
-  function updateChrome() {
-    const progressWrap = document.getElementById("header-progress-wrap");
-    const dock = document.getElementById("step-dock");
-    const badge = document.getElementById("track-badge");
-    const segWrap = document.getElementById("step-segments");
+  const SIDEBAR_COLLAPSE_KEY = "bai03dr_sb_collapsed";
+  let desktopSidebarCollapsed = false;
+  try {
+    desktopSidebarCollapsed = localStorage.getItem(SIDEBAR_COLLAPSE_KEY) === "1";
+  } catch (e) {}
+  let mediumSidebarExpanded = false;
+  let mobileDrawerOpen = false;
+  let lastSidebarKey = "";
 
-    if (!state.track) {
-      if (progressWrap) progressWrap.hidden = true;
-      if (dock) dock.hidden = true;
-      if (badge) badge.hidden = true;
+  function isMobileViewport() {
+    return window.innerWidth < 860;
+  }
+
+  function isMediumViewport() {
+    return window.innerWidth >= 860 && window.innerWidth < 1100;
+  }
+
+  function isStepDoneForSidebar(idx) {
+    if (idx === 1 || idx === 3 || idx === 4) return isStepGatePassed(idx, state);
+    if (idx === 5) {
+      return Boolean(
+        state.f4Facts.trim() ||
+        state.f4Feelings.trim() ||
+        state.f4Findings.trim() ||
+        state.f4Future.trim()
+      );
+    }
+    return idx < state.stepIndex;
+  }
+
+  function closeSidebarOverlays() {
+    mobileDrawerOpen = false;
+    mediumSidebarExpanded = false;
+    syncSidebarBodyClasses();
+    renderSidebar(false);
+  }
+
+  function toggleSidebarControl() {
+    if (isMobileViewport()) {
+      mobileDrawerOpen = !mobileDrawerOpen;
+    } else if (isMediumViewport()) {
+      mediumSidebarExpanded = !mediumSidebarExpanded;
+    } else {
+      desktopSidebarCollapsed = !desktopSidebarCollapsed;
+      try {
+        localStorage.setItem(SIDEBAR_COLLAPSE_KEY, desktopSidebarCollapsed ? "1" : "0");
+      } catch (e) {}
+    }
+    syncSidebarBodyClasses();
+    renderSidebar(true);
+  }
+
+  function syncSidebarBodyClasses() {
+    const sidebar = document.getElementById("lesson-sidebar");
+    const backdrop = document.getElementById("sidebar-backdrop");
+    const stagePill = document.getElementById("header-stage-indicator");
+    const hasTrack = Boolean(state && state.track);
+
+    if (!hasTrack) {
+      document.body.classList.remove("has-sidebar", "sidebar-collapsed", "sidebar-drawer-open", "sidebar-expanded-md");
+      document.body.style.overflow = "";
+      if (sidebar) sidebar.hidden = true;
+      if (backdrop) backdrop.hidden = true;
+      if (stagePill) stagePill.setAttribute("aria-expanded", "false");
       return;
     }
 
-    if (progressWrap) progressWrap.hidden = false;
+    document.body.classList.add("has-sidebar");
+    document.body.classList.toggle("sidebar-collapsed", desktopSidebarCollapsed);
+    document.body.classList.toggle("sidebar-drawer-open", mobileDrawerOpen);
+    document.body.classList.toggle("sidebar-expanded-md", mediumSidebarExpanded);
+
+    const overlayActive = (isMobileViewport() && mobileDrawerOpen) || (isMediumViewport() && mediumSidebarExpanded);
+    document.body.style.overflow = isMobileViewport() && mobileDrawerOpen ? "hidden" : "";
+
+    if (sidebar) sidebar.hidden = false;
+    if (backdrop) backdrop.hidden = !overlayActive;
+    if (stagePill) {
+      const expanded = isMobileViewport()
+        ? mobileDrawerOpen
+        : isMediumViewport()
+          ? mediumSidebarExpanded
+          : !desktopSidebarCollapsed;
+      stagePill.setAttribute("aria-expanded", expanded ? "true" : "false");
+    }
+  }
+
+  function renderSidebar(force) {
+    const sidebar = document.getElementById("lesson-sidebar");
+    if (!sidebar) return;
+    if (!state || !state.track) {
+      lastSidebarKey = "";
+      return;
+    }
+
+    const maxUnlocked = getMaxUnlockedStepIndex(state);
+    const doneFlags = STEPS.map((_, i) => isStepDoneForSidebar(i));
+    const doneCount = doneFlags.filter(Boolean).length;
+    const isCompactRail =
+      (isMediumViewport() && !mediumSidebarExpanded) || (!isMobileViewport() && !isMediumViewport() && desktopSidebarCollapsed);
+    const nextKey = [
+      state.track,
+      state.stepIndex,
+      maxUnlocked,
+      doneFlags.map((f) => (f ? "1" : "0")).join(""),
+      isCompactRail ? "c" : "e",
+      isMobileViewport() ? "m" : isMediumViewport() ? "md" : "d"
+    ].join("|");
+
+    if (!force && nextKey === lastSidebarKey) return;
+    lastSidebarKey = nextKey;
+
+    const toggleLabel = isMobileViewport() ? "✕" : isCompactRail ? "»" : "«";
+    const toggleTitle = isMobileViewport() ? "Đóng mục lục" : isCompactRail ? "Mở rộng mục lục" : "Thu gọn mục lục";
+
+    const listEl = h(
+      "ol",
+      { className: "sb-stage-list" },
+      ...STEPS.map((st, i) => {
+        const isCurrent = i === state.stepIndex;
+        const isDone = doneFlags[i];
+        const isLocked = i > maxUnlocked;
+        const title = st.shortTitle || `Trang ${i + 1}`;
+        const badgeText = isCompactRail && isLocked ? "🔒" : isDone && !isCurrent ? "✓" : String(i + 1);
+
+        return h(
+          "li",
+          {
+            className:
+              "sb-stage-item" +
+              (isCurrent ? " is-current" : "") +
+              (isDone ? " is-done" : "") +
+              (isLocked ? " is-locked" : "")
+          },
+          h(
+            "button",
+            {
+              type: "button",
+              className: "sb-stage-btn",
+              title: isLocked ? `🔒 Trang ${i + 1}: ${title} (Hoàn thành phần trước để mở)` : `Trang ${i + 1}: ${title}`,
+              "aria-current": isCurrent ? "step" : false,
+              "aria-disabled": isLocked ? "true" : false,
+              onClick: () => {
+                if (isLocked) {
+                  showToast(getLockedStepMessage(i, maxUnlocked));
+                  return;
+                }
+                closeSidebarOverlays();
+                goStep(i);
+              }
+            },
+            h("span", { className: "sb-stage-badge", "aria-hidden": "true" }, badgeText),
+            h("span", { className: "sb-stage-title" }, title),
+            isLocked ? h("span", { className: "sb-lock-icon", "aria-hidden": "true" }, "🔒") : null
+          )
+        );
+      })
+    );
+
+    const pct = Math.round((doneCount / Math.max(1, STEPS.length)) * 100);
+
+    sidebar.replaceChildren(
+      h(
+        "div",
+        { className: "sb-head" },
+        h("span", { className: "sb-head-title" }, "Mục lục bài học"),
+        h(
+          "button",
+          {
+            type: "button",
+            className: "sb-toggle-btn",
+            title: toggleTitle,
+            "aria-label": toggleTitle,
+            onClick: toggleSidebarControl
+          },
+          toggleLabel
+        )
+      ),
+      h("nav", { className: "sb-nav", "aria-label": "Các trang trong bài" }, listEl),
+      h(
+        "div",
+        { className: "sb-footer" },
+        h(
+          "div",
+          { className: "sb-footer-text" },
+          h("span", null, "Hoàn thành"),
+          h("strong", null, `${doneCount} / ${STEPS.length} trang`)
+        ),
+        h(
+          "div",
+          { className: "sb-progress-track", "aria-hidden": "true" },
+          h("div", { className: "sb-progress-fill", style: `width:${pct}%` })
+        )
+      )
+    );
+  }
+
+  function updateChrome() {
+    const stagePill = document.getElementById("header-stage-indicator");
+    const stageNumEl = document.getElementById("header-stage-num");
+    const stageNameEl = document.getElementById("header-stage-name");
+    const dock = document.getElementById("step-dock");
+    const badge = document.getElementById("track-badge");
+
+    if (!state.track) {
+      if (stagePill) stagePill.hidden = true;
+      if (dock) dock.hidden = true;
+      if (badge) badge.hidden = true;
+      syncSidebarBodyClasses();
+      return;
+    }
+
+    if (stagePill) stagePill.hidden = false;
     if (dock) dock.hidden = false;
     if (badge) {
       badge.hidden = false;
       badge.textContent = isStudent() ? "Học sinh" : "Người lớn";
     }
 
-    if (segWrap) {
-      segWrap.replaceChildren(
-        ...STEPS.map((st, i) =>
-          h("button", {
-            type: "button",
-            className: "step-seg-btn" + (i === state.stepIndex ? " current" : i < state.stepIndex ? " done" : ""),
-            title: `Trang ${i + 1}: ${st.shortTitle}`,
-            "aria-label": `Chuyển tới Trang ${i + 1}: ${st.shortTitle}`,
-            "aria-current": i === state.stepIndex ? "step" : false,
-            onClick: () => goStep(i)
-          })
-        )
-      );
-    }
+    if (stageNumEl) stageNumEl.textContent = `Trang ${state.stepIndex + 1}/${STEPS.length}`;
+    if (stageNameEl) stageNameEl.textContent = STEPS[state.stepIndex]?.shortTitle || "";
 
-    const capLeft = document.getElementById("step-caption-left");
-    const capRight = document.getElementById("step-caption-right");
-    if (capLeft) capLeft.textContent = `Trang ${state.stepIndex + 1} / ${STEPS.length}`;
-    if (capRight) capRight.textContent = STEPS[state.stepIndex]?.shortTitle || "";
+    syncSidebarBodyClasses();
+    renderSidebar(false);
 
     const prevBtn = document.getElementById("dock-prev-btn");
     const nextBtn = document.getElementById("dock-next-btn");
@@ -1093,7 +1347,7 @@
       h(
         "div",
         { className: "b03-card" },
-        h("span", { className: "b03-eyebrow" }, `Trang 1 / 6 · Clip 1: Giải phẫu bẫy SEO & Hỏi ngắn (${vidCfg.durationLabel || "1:58"})`),
+        h("span", { className: "b03-eyebrow" }, `Clip 1 · ${vidCfg.durationLabel || "1:58"}`),
         h("h1", { style: "font-size:19px;font-weight:800;margin:2px 0 8px;line-height:1.28;" }, "Vì sao bài đứng đầu Google hoặc câu trả lời ngắn của AI chưa chắc là kiến thức đúng?"),
         renderClipPlayerStage(vidCfg, "clip1SceneIndex", 1),
         h(
@@ -1132,7 +1386,7 @@
         h(
           "div",
           { className: "b03-quiz-progress" },
-          h("span", { className: "b03-eyebrow", style: "margin-bottom:0;" }, `${eyebrowLabel} · Câu ${qIdx + 1} / ${qs.length}`),
+          h("span", { className: "b03-eyebrow", style: "margin-bottom:0;" }, `Câu ${qIdx + 1} / ${qs.length}`),
           h(
             "div",
             { className: "b03-q-dots", "aria-label": "Tiến độ câu hỏi" },
@@ -1228,7 +1482,7 @@
       h(
         "div",
         { className: "b03-card" },
-        h("span", { className: "b03-eyebrow" }, `Trang 3 / 6 · Clip 2: Thực chiến Deep Research & Đọc ngang (${vidCfg.durationLabel || "2:50"})`),
+        h("span", { className: "b03-eyebrow" }, `Clip 2 · ${vidCfg.durationLabel || "2:50"}`),
         h("h1", { style: "font-size:19px;font-weight:800;margin:2px 0 8px;line-height:1.28;" }, "Dùng Deep Research có Chỉnh sửa kế hoạch, Đọc ngang tra chủ trang & Mở đoạn gốc"),
         renderClipPlayerStage(vidCfg, "clip2SceneIndex", 2),
         h(
@@ -1254,11 +1508,136 @@
     return renderQuizStep(1, "quiz1SubIndex", "Chẩn đoán 4 hiểu nhầm về Đọc ngang & 3 nhãn kiểm định", "Trang 4 / 6 · Bản lề");
   }
 
-  /* -------------------- TRANG 5 / 6: XƯỞNG VIỆC THẬT (3 KHỐI 5A/5B/5C · ĐÚNG 1 NÚT CHÉP GIA SƯ) -------------------- */
+  /* -------------------- TRANG 5 / 6: XƯỞNG VIỆC THẬT (3 PHA THU GỌN + STICKER BÓNG THOẠI M-29) -------------------- */
+  function buildB03CoachRow(initialCoach) {
+    const img = h("img", {
+      className: "b03-coach-sticker",
+      src: stickerPath(initialCoach.sticker),
+      alt: ""
+    });
+    const bubble = h("div", {
+      className: "b03-coach-bubble",
+      "aria-live": "polite"
+    });
+    bubble.innerHTML = initialCoach.html;
+    workshopLastCoachKey = initialCoach.key;
+    return { row: h("div", { className: "b03-coach-row" }, img, bubble), img, bubble };
+  }
+
+  function getB03CoachState(phase) {
+    const hasScq = Boolean(state.scqS.trim() && state.scqC.trim() && state.scqQ.trim());
+    const hasEvidence = (state.evidenceRows || []).some((r) => isEvidenceRowVerified(r));
+    const hasP11 = Boolean(state.page11Before.trim() && state.page11After.trim());
+
+    if (phase === 1) {
+      return {
+        key: "p1",
+        sticker: "Sticker-01-Chi-Tay-Dan-Chuyen.png",
+        html: "Mở Deep Research hoặc dùng <strong>3 hồ sơ mẫu</strong> rồi sang Bước 2 nhé!"
+      };
+    }
+    if (phase === 2) {
+      if (hasScq) {
+        return {
+          key: "p2-ready",
+          sticker: "Sticker-08-Hai-Tay-Gio-Like.png",
+          html: "Đủ S–C–Q rồi! Bấm xuống <strong>Bước 3: Kiểm nguồn</strong> nhé."
+        };
+      }
+      return {
+        key: "p2-fill",
+        sticker: "Sticker-04-Ghi-Chep-Nghi-Truoc.png",
+        html: "Ghi ngắn <strong>S – C – Q</strong> và dự đoán trước khi tìm nhé!"
+      };
+    }
+    if (isWorkshopComplete(state)) {
+      return {
+        key: "p3-done",
+        sticker: "Sticker-08-Hai-Tay-Gio-Like.png",
+        html: "Chuẩn rồi! Chép lệnh Gia sư hoặc bấm <strong>Tiếp tục</strong> nhé."
+      };
+    }
+    if (!hasEvidence) {
+      return {
+        key: "p3-ev",
+        sticker: "Sticker-06-Cam-Kinh-Lup-Kiem-Cuoi.png",
+        html: "Tra chủ trang, mở <strong>đoạn gốc</strong> rồi điền 1 dòng dẫn chứng nhé!"
+      };
+    }
+    if (!hasP11) {
+      return {
+        key: "p3-p11",
+        sticker: "Sticker-01-Chi-Tay-Dan-Chuyen.png",
+        html: "Điền thêm <strong>Cặp Trang 11</strong> (Trước & Sau khi soi) nhé!"
+      };
+    }
+    return {
+      key: "p3-scq",
+      sticker: "Sticker-04-Ghi-Chep-Nghi-Truoc.png",
+      html: "Quay lại Bước 2 điền đủ 3 ô S – C – Q là xong."
+    };
+  }
+
+  function updateB03CoachInPlace(coachRefs, phase) {
+    if (!coachRefs) return;
+    const next = getB03CoachState(phase);
+    if (next.key === workshopLastCoachKey) return;
+    workshopLastCoachKey = next.key;
+    const nextSrc = stickerPath(next.sticker);
+    if (coachRefs.img.getAttribute("src") !== nextSrc) {
+      coachRefs.img.src = nextSrc;
+      coachRefs.img.classList.remove("is-entering");
+      void coachRefs.img.offsetWidth;
+      coachRefs.img.classList.add("is-entering");
+    }
+    coachRefs.bubble.innerHTML = next.html;
+    coachRefs.bubble.classList.remove("is-entering");
+    void coachRefs.bubble.offsetWidth;
+    coachRefs.bubble.classList.add("is-entering");
+  }
+
   function renderStep6() {
+    const curPhase = resolveWorkshopPhase();
     const curTab = VALID_TABS.has(state.workshopTab) ? state.workshopTab : "do-an-rieng";
     const topics = activeTopics();
     const packs = activeSamplePacks();
+    const hasScq = Boolean(state.scqS.trim() && state.scqC.trim() && state.scqQ.trim());
+    const hasStep3Done = Boolean((state.evidenceRows || []).some((r) => isEvidenceRowVerified(r)) && state.page11Before.trim() && state.page11After.trim());
+    const step1Done = workshopSourcePicked || Boolean(state.chuDe.trim() || state.scqS.trim());
+
+    let activeCoachRefs = null;
+
+    function buildMiniSteps() {
+      const steps = [
+        { p: 1, label: "① Chọn nguồn", cls: curPhase === 1 ? "active" : step1Done ? "done" : "" },
+        { p: 2, label: "② Nghĩ S–C–Q", cls: curPhase === 2 ? "active" : hasScq ? "done" : "" },
+        { p: 3, label: "③ Kiểm nguồn", cls: curPhase === 3 ? "active" : hasStep3Done ? "done" : "" }
+      ];
+      return h(
+        "div",
+        { className: "b03-mini-steps", role: "tablist", "aria-label": "3 bước thực hành" },
+        ...steps.map((it) =>
+          h(
+            "button",
+            {
+              type: "button",
+              className: "b03-mini-step " + it.cls,
+              onClick: () => {
+                workshopPhase = it.p;
+                render();
+              }
+            },
+            it.label
+          )
+        )
+      );
+    }
+
+    const miniStepsWrap = h("div", null, buildMiniSteps());
+    function refreshLiveIndicators() {
+      miniStepsWrap.replaceChildren(buildMiniSteps());
+      updateB03CoachInPlace(activeCoachRefs, curPhase);
+    }
 
     const tabsBar = h(
       "div",
@@ -1277,6 +1656,7 @@
             className: "b03-source-tab" + (curTab === tb.id ? " active" : ""),
             onClick: () => {
               state.workshopTab = tb.id;
+              workshopSourcePicked = true;
               saveState();
               render();
             }
@@ -1291,7 +1671,7 @@
       tabPanel = h(
         "div",
         { className: "b03-source-panel" },
-        h("p", { style: "margin:0;font-size:13.8px;line-height:1.48;" }, "Chạy Deep Research cho chính chủ đề Đồ án 6–10 trang bạn đã chọn ở Bài 01–02 (hoặc bấm thử nhanh gợi ý):"),
+        h("p", { style: "margin:0;font-size:13.8px;line-height:1.48;" }, "Chạy Deep Research cho chủ đề Đồ án bạn đang làm (hoặc chọn nhanh gợi ý):"),
         h(
           "div",
           { className: "b03-chip-row" },
@@ -1305,9 +1685,11 @@
                   invalidateCopyState();
                   if (!state.chuDe.trim()) state.chuDe = tp;
                   state.scqS = tp;
+                  workshopSourcePicked = true;
+                  workshopPhase = 2;
                   saveState();
                   render();
-                  showToast("Đã điền gợi ý vào Hoàn cảnh (S) ở Bước 2/3 bên dưới!");
+                  showToast("Đã điền gợi ý vào Bước 2 (S – C – Q)!");
                 }
               },
               "+ " + tp
@@ -1322,20 +1704,20 @@
         h(
           "p",
           { style: "margin:0;font-size:13.8px;line-height:1.5;" },
-          "Trong khung nhập của ",
-          h("strong", null, "https://gemini.google.com"),
-          ", bấm dấu cộng ",
-          h("strong", null, "+ → Thêm tệp / Google Drive / Sổ NotebookLM"),
-          " để kết hợp tài liệu công việc có sẵn với nguồn Internet mở từ ",
+          "Trong ",
+          h("strong", null, "gemini.google.com"),
+          ", bấm ",
+          h("strong", null, "+ → Thêm tệp / Drive / Sổ NotebookLM"),
+          " để kết hợp tài liệu riêng với ",
           h("strong", null, "Deep Research"),
-          " (mặc định có sẵn Google Tìm kiếm)."
+          "."
         )
       );
     } else {
       tabPanel = h(
         "div",
         { className: "b03-source-panel" },
-        h("p", { style: "margin:0;font-size:13.6px;line-height:1.45;" }, "Dùng để tập thử hoặc khi hết lượt Deep Research (kèm thẻ đối chiếu & PubMed / Giá thật):"),
+        h("p", { style: "margin:0;font-size:13.6px;line-height:1.45;" }, "Dùng khi tập thử hoặc hết lượt Deep Research:"),
         ...packs.map((pk) =>
           h(
             "div",
@@ -1357,12 +1739,14 @@
                   state.scqS = pk.scqPrefill;
                   state.scqC = pk.cPrefill;
                   if (pk.qPrefill) state.scqQ = pk.qPrefill;
+                  workshopSourcePicked = true;
+                  workshopPhase = 2;
                   saveState();
                   render();
-                  showToast("Đã điền bối cảnh của " + pk.tabLabel + " xuống Bước 2/3 bên dưới!");
+                  showToast("Đã điền đề bài " + pk.tabLabel + " sang Bước 2!");
                 }
               },
-              "Dùng đề bài này ↓"
+              "Dùng đề bài này →"
             )
           )
         )
@@ -1377,7 +1761,7 @@
       ? h(
           "div",
           { id: "b03-manual-prompt-wrap", style: "margin-top:10px;" },
-          h("p", { className: "b03-hint", style: "color:var(--ink);font-weight:700;" }, "Nhấn giữ chọn Sao chép (hoặc Ctrl+C / Cmd+C) câu lệnh Gia sư dưới đây:"),
+          h("p", { className: "b03-hint", style: "color:var(--ink);font-weight:700;" }, "Nhấn giữ chọn Sao chép (Ctrl+C / Cmd+C) câu lệnh Gia sư dưới đây:"),
           h("textarea", {
             className: "b03-textarea",
             rows: 6,
@@ -1388,471 +1772,541 @@
         )
       : null;
 
-    return h(
-      "div",
-      { className: "b03-container" },
-      renderStorageWarningBanner(),
+    const blocks = [renderStorageWarningBanner(), miniStepsWrap];
 
-      /* BƯỚC 1/3 */
-      h(
-        "div",
-        { className: "b03-card" },
+    if (curPhase === 1) {
+      activeCoachRefs = buildB03CoachRow(getB03CoachState(1));
+      blocks.push(
         h(
           "div",
-          { style: "display:flex;align-items:center;justify-content:space-between;gap:12px;" },
+          { className: "b03-card" },
+          h("span", { className: "b03-eyebrow" }, "Trang 5 / 6 · Bước 1/3 · Chọn đường làm việc"),
+          h("h1", { style: "font-size:21px;font-weight:800;margin:2px 0 0;" }, isStudent() ? "Mở Deep Research & chọn chủ đề" : "Mở Deep Research (18+) & chọn chủ đề"),
+          activeCoachRefs.row,
           h(
-            "div",
-            null,
-            h("span", { className: "b03-eyebrow" }, "Trang 5 / 6 · Bước 1/3: Mở công cụ 30 giây & Chọn đường làm việc"),
-            h("h1", { style: "font-size:21px;font-weight:800;margin:2px 0 4px;" }, isStudent() ? "Mở Deep Research trên máy tính & Chọn chủ đề" : "Mở Deep Research trên máy tính (tài khoản 18+) & Chọn chủ đề")
+            "p",
+            { style: "font-size:13.8px;color:var(--ink-secondary);margin:0 0 10px;line-height:1.45;" },
+            "Vào ",
+            h("strong", null, "gemini.google.com"),
+            " → ",
+            h("strong", null, "Tư duy / Pro"),
+            " → ",
+            h("strong", null, "+ → Công cụ khác → Deep Research"),
+            isStudent() ? " (hoặc dùng Tab 3 · 3 Hồ sơ mẫu)." : "."
           ),
-          h("img", { className: "b03-sticker-inline", src: stickerPath("Sticker-04-Ghi-Chep-Nghi-Truoc.png"), alt: "Chuẩn bị nghiên cứu" })
-        ),
-        h(
-          "p",
-          { style: "font-size:13.8px;color:var(--ink-secondary);margin:4px 0 10px;line-height:1.45;" },
-          "Vào ",
-          h("strong", null, "https://gemini.google.com"),
-          " → chọn ",
-          h("strong", null, "Tư duy / Pro"),
-          " → ",
-          h("strong", null, "+ → Công cụ khác → Deep Research"),
-          isStudent()
-            ? " (chờ vài phút). Nếu chưa thấy mục này, mở ngay Tab 3 · 3 Hồ sơ mẫu."
-            : " (tài khoản 18+, chờ vài phút)."
-        ),
-        tabsBar,
-        tabPanel
-      ),
-
-      /* BƯỚC 2/3 */
-      h(
-        "div",
-        { className: "b03-card" },
-        h("span", { className: "b03-eyebrow" }, "Bước 2/3 · Mình nghĩ trước: Đặt S – C – Q & Chỉnh sửa kế hoạch"),
-        h("h2", { style: "font-size:18.5px;font-weight:800;margin:2px 0 10px;" }, "Điền Hoàn cảnh · Cái khó · Câu hỏi & Bỏ túi 3 ý dặn máy"),
-        h(
-          "div",
-          { className: "b03-field-group" },
-          h("label", { className: "b03-label", for: "b03-chude" }, "Chủ đề Đồ án / Bài làm (tùy chọn):"),
-          h("input", {
-            type: "text",
-            id: "b03-chude",
-            className: "b03-input",
-            maxlength: MAX_TEXT_LEN,
-            placeholder: isStudent()
-              ? "VD: Dinh dưỡng tuổi dậy thì / Ứng dụng luyện trí nhớ"
-              : "VD: Dinh dưỡng tuổi dậy thì / So sánh phần mềm bán hàng",
-            value: state.chuDe,
-            onInput: (e) => {
-              state.chuDe = e.target.value;
-              markDirtyIfCopied();
-              saveState();
-            }
-          })
-        ),
-        h(
-          "div",
-          { className: "b03-field-group" },
-          h("label", { className: "b03-label", for: "b03-scq-s" }, "1. Hoàn cảnh (S · Situation):"),
-          h("textarea", {
-            id: "b03-scq-s",
-            className: "b03-textarea",
-            rows: 2,
-            maxlength: MAX_TEXT_LEN,
-            placeholder: isStudent()
-              ? "VD: Mình 13 tuổi, ăn ngủ và chơi thể thao bình thường, đang tìm hiểu về..."
-              : "VD: Đang tìm hiểu viên uống bổ sung canxi và kẽm cho con tuổi dậy thì.",
-            value: state.scqS,
-            onInput: (e) => {
-              state.scqS = e.target.value;
-              markDirtyIfCopied();
-              saveState();
-            }
-          })
-        ),
-        h(
-          "div",
-          { className: "b03-field-group" },
-          h("label", { className: "b03-label", for: "b03-scq-c" }, "2. Cái khó (C · Complication):"),
-          h("textarea", {
-            id: "b03-scq-c",
-            className: "b03-textarea",
-            rows: 2,
-            maxlength: MAX_TEXT_LEN,
-            placeholder: "VD: Gặp nhiều bài viết nói giống nhau, khó phân biệt lời khuyên độc lập với bài bán hàng.",
-            value: state.scqC,
-            onInput: (e) => {
-              state.scqC = e.target.value;
-              markDirtyIfCopied();
-              saveState();
-            }
-          })
-        ),
-        h(
-          "div",
-          { className: "b03-field-group" },
-          h("label", { className: "b03-label", for: "b03-scq-q" }, "3. Câu hỏi (Q · Question):"),
-          h("textarea", {
-            id: "b03-scq-q",
-            className: "b03-textarea",
-            rows: 2,
-            maxlength: MAX_TEXT_LEN,
-            placeholder: "VD: Đâu là thông tin có cơ sở khoa học nhất, và bên nào dễ có lợi ích bán hàng ở chủ đề này?",
-            value: state.scqQ,
-            onInput: (e) => {
-              state.scqQ = e.target.value;
-              markDirtyIfCopied();
-              saveState();
-            }
-          })
-        ),
-        h(
-          "div",
-          { className: "b03-field-group" },
-          h("label", { className: "b03-label", for: "b03-dudoan" }, "Dự đoán nhanh trước khi tìm — Bên nào dễ có lợi ích bán hàng nhất?"),
-          h("input", {
-            type: "text",
-            id: "b03-dudoan",
-            className: "b03-input",
-            maxlength: MAX_TEXT_LEN,
-            placeholder: "VD: Đại lý thực phẩm chức năng và blog review nhận hoa hồng",
-            value: state.duDoan,
-            onInput: (e) => {
-              state.duDoan = e.target.value;
-              markDirtyIfCopied();
-              saveState();
-            }
-          })
-        ),
-        h(
-          "div",
-          { className: "b03-pocket-box" },
-          h("strong", null, "📌 Câu dặn bỏ túi để dán vào Chỉnh sửa kế hoạch trên Gemini:"),
-          h("div", { style: "margin-top:6px;white-space:pre-wrap;color:var(--ink-secondary);" }, DATA.planEditTemplate || "")
-        )
-      ),
-
-      /* BƯỚC 3/3 */
-      h(
-        "div",
-        { className: "b03-card" },
-        h(
-          "div",
-          { style: "display:flex;align-items:center;justify-content:space-between;gap:12px;" },
-          h(
-            "div",
-            null,
-            h("span", { className: "b03-eyebrow" }, "Bước 3/3 · Mình kiểm cuối: Bảng 5 cột (5–7 dòng) & Cặp Trang 11"),
-            h("h2", { style: "font-size:18.5px;font-weight:800;margin:2px 0 4px;" }, "Đọc ngang tra chủ trang · Mở đoạn gốc · Chia 3 nhóm (Giữ lại dùng / Khoanh xem thêm / Bỏ qua)")
-          ),
-          h("img", { className: "b03-sticker-inline", src: stickerPath("Sticker-06-Cam-Kinh-Lup-Kiem-Cuoi.png"), alt: "Kiểm cuối 3 nhóm" })
-        ),
-        h(
-          "div",
-          { className: "b03-warn-banner", style: "margin-top:8px;" },
-          "⚠️ ",
-          h("strong", null, "An toàn nguồn & quy ước 3 nhóm: "),
-          "Bài chỉ hướng dẫn kiểm chứng nguồn, không thay bác sĩ. Chỉ xếp ",
-          h("strong", null, "Giữ lại dùng (nhãn Giữ)"),
-          " khi đã mở đoạn gốc (hoặc trang chính chủ với giá/điều khoản). Quy ước tương ứng: ",
-          h("strong", null, "Giữ lại dùng = Giữ · Khoanh xem thêm = Chưa xác minh · Bỏ qua = Bỏ"),
-          "."
-        ),
-
-        h(
-          "details",
-          { className: "b03-science-details", style: "margin-top:0;margin-bottom:14px;" },
-          h("summary", null, "💡 Xem đủ 4 ví dụ mẫu điền bảng (Đạt · Chưa đạt · Cặp Bắt lỗi · Cặp Minh bạch) ▾"),
-          h(
-            "ul",
-            null,
-            h("li", null, h("strong", null, "Mẫu 1 — Dòng ĐẠT (Giá chính chủ Sapo 09/12/2026): "), "Ghi đúng https://www.sapo.vn/bang-gia.html (nguồn chính chủ có thẩm quyền về giá hãng), nguyên văn dòng Lưu ý phí khởi tạo 1.000.000đ cho gói StartUp 170.000đ/tháng → Giữ."),
-            h("li", null, h("strong", null, "Mẫu 2 — CHƯA ĐẠT: "), "(A) Thấy blog có nút Mua ngay liền chọn Bỏ qua (Bỏ) mà chưa tìm nguồn độc lập → sai (phải Khoanh xem thêm / Chưa xác minh). (B) Lấy nghiên cứu trẻ dưới 5 tuổi thiếu kẽm xếp Giữ lại dùng (Giữ) cho lời hứa tăng 5–7 cm ở trẻ dậy thì khỏe mạnh → sai đối tượng (phải Bỏ qua)."),
-            h("li", null, h("strong", null, "Mẫu 3 — Cặp Bắt Lỗi #1 Trang 11: "), "Trước: bài top ghi chơi app luyện trí nhớ 15 phút giúp tăng điểm mọi môn. Sau: tra chủ trang (mô phỏng) thấy nhận 30% phí chia sẻ; mở PubMed (PMID: 27697851 & 22612437) cho thấy rất ít bằng chứng tăng điểm số xa → Bỏ."),
-            h("li", null, h("strong", null, "Mẫu 4 — Cặp Kiểm Chứng Minh Bạch Trang 11 (khi nguồn đầu đều sạch): "), "Không ép nhận sai — xác nhận Winzenberg (2007, Obesity, PMID: 17636098) là tạp chí độc lập, khớp +0.22 cm với khoảng tin cậy đi qua 0 (tức không khác biệt có ý nghĩa về chiều cao) ở trẻ khỏe dùng canxi năm 2007 và ghi rõ giới hạn phạm vi.")
-          )
-        ),
-
-        h(
-          "div",
-          { className: "b03-ev-table-list" },
-          ...(state.evidenceRows || []).map((row, idx) =>
-            h(
-              "div",
-              { className: "b03-ev-row-card" },
-              h(
-                "div",
-                { className: "b03-ev-row-head" },
-                h("strong", { style: "font-size:14.5px;" }, `Dẫn chứng #${idx + 1}`),
-                h(
-                  "div",
-                  { className: "b03-status-pills", role: "group", "aria-label": `Trạng thái dẫn chứng ${idx + 1}` },
-                  ...["Giữ", "Chưa xác minh", "Bỏ"].map((stVal) => {
-                    const activeCls =
-                      row.status === stVal
-                        ? stVal === "Giữ"
-                          ? " is-giu"
-                          : stVal === "Bỏ"
-                            ? " is-bo"
-                            : " is-chua"
-                        : "";
-                    const icon = stVal === "Giữ" ? "✓ " : stVal === "Bỏ" ? "✕ " : "? ";
-                    return h(
-                      "button",
-                      {
-                        type: "button",
-                        className: "b03-status-pill" + activeCls,
-                        "aria-pressed": String(row.status === stVal),
-                        onClick: () => {
-                          invalidateCopyState();
-                          state.evidenceRows[idx].status = stVal;
-                          saveState();
-                          render();
-                        }
-                      },
-                      icon + (STATUS_DISPLAY[stVal] || stVal)
-                    );
-                  })
-                )
-              ),
-              h(
-                "div",
-                { className: "b03-ev-grid" },
-                h(
-                  "div",
-                  null,
-                  h("label", { className: "b03-label", for: `b03-row-${idx}-claim` }, "1. Ý / Con số cần đưa vào Đồ án:"),
-                  h("textarea", {
-                    id: `b03-row-${idx}-claim`,
-                    className: "b03-textarea",
-                    rows: 2,
-                    maxlength: MAX_TEXT_LEN,
-                    placeholder: "VD: Bổ sung canxi ở trẻ khỏe mạnh không tạo khác biệt có ý nghĩa về chiều cao (+0,22 cm).",
-                    value: row.claim,
-                    onInput: (e) => {
-                      state.evidenceRows[idx].claim = e.target.value;
-                      markDirtyIfCopied();
-                      saveState();
-                    }
-                  })
-                ),
-                h(
-                  "div",
-                  null,
-                  h("label", { className: "b03-label", for: `b03-row-${idx}-owner` }, "2. Link nguồn & Đơn vị đứng sau (có bán hàng/hoa hồng?):"),
-                  h("textarea", {
-                    id: `b03-row-${idx}-owner`,
-                    className: "b03-textarea",
-                    rows: 2,
-                    maxlength: MAX_TEXT_LEN,
-                    placeholder: "VD: Trang bán TPCN (đã tra tên miền thấy là đại lý phân phối).",
-                    value: row.siteOwner,
-                    onInput: (e) => {
-                      state.evidenceRows[idx].siteOwner = e.target.value;
-                      markDirtyIfCopied();
-                      saveState();
-                    }
-                  })
-                ),
-                h(
-                  "div",
-                  null,
-                  h("label", { className: "b03-label", for: `b03-row-${idx}-cross` }, "3. Nguồn kiểm chéo (độc lập hoặc chính chủ về giá) & Đoạn đối chiếu:"),
-                  h("textarea", {
-                    id: `b03-row-${idx}-cross`,
-                    className: "b03-textarea",
-                    rows: 2,
-                    maxlength: MAX_TEXT_LEN,
-                    placeholder: "VD: PubMed PMID 17636098 (Winzenberg et al., 2007, Obesity).",
-                    value: row.crossSource,
-                    onInput: (e) => {
-                      state.evidenceRows[idx].crossSource = e.target.value;
-                      markDirtyIfCopied();
-                      saveState();
-                    }
-                  })
-                ),
-                h(
-                  "div",
-                  null,
-                  h("label", { className: "b03-label", for: `b03-row-${idx}-scope` }, "4. Nguyên văn đoạn gốc, ngày công bố & phạm vi đối tượng:"),
-                  h("textarea", {
-                    id: `b03-row-${idx}-scope`,
-                    className: "b03-textarea",
-                    rows: 2,
-                    maxlength: MAX_TEXT_LEN,
-                    placeholder: "VD: 'no statistically significant effects... height (+0.22 cm)' · 2007 · trẻ khỏe mạnh dùng đơn chất canxi.",
-                    value: row.quoteDateScope,
-                    onInput: (e) => {
-                      state.evidenceRows[idx].quoteDateScope = e.target.value;
-                      markDirtyIfCopied();
-                      saveState();
-                    }
-                  })
-                )
-              ),
-              h(
-                "label",
-                { className: "b03-official-check" },
-                h("input", {
-                  type: "checkbox",
-                  checked: Boolean(row.isOfficialPrimary),
-                  onChange: (e) => {
-                    invalidateCopyState();
-                    state.evidenceRows[idx].isOfficialPrimary = Boolean(e.target.checked);
-                    saveState();
-                    render();
-                  }
-                }),
-                "Đây là thông số giá hoặc điều khoản lấy từ trang chính chủ của chính hãng đó (miễn ô Nguồn kiểm chéo)"
-              ),
-              row.status === "Giữ" && !isEvidenceRowVerified(row)
-                ? h(
-                    "div",
-                    { className: "b03-row-warn" },
-                    "⚠️ Dòng này đang thiếu căn cứ (Link & Chủ trang, Nguồn kiểm chéo hoặc Đoạn gốc) nên sẽ KHÔNG được xếp vào mục [Giữ] trên Thẻ Đồ án cho tới khi điền đủ."
-                  )
-                : null
-            )
-          )
-        ),
-
-        state.evidenceRows.length < 7
-          ? h(
-              "button",
-              {
-                type: "button",
-                className: "btn-secondary",
-                style: "margin-bottom:14px;font-size:13px;",
-                onClick: () => {
-                  if (state.evidenceRows.length < 7) {
-                    invalidateCopyState();
-                    state.evidenceRows.push(emptyRow());
-                    saveState();
-                    render();
-                  }
-                }
-              },
-              `+ Thêm dòng kiểm chứng (${state.evidenceRows.length}/7)`
-            )
-          : null,
-
-        /* Ô RIÊNG CẶP TRANG 11 HẬU TRƯỜNG */
-        h(
-          "div",
-          { className: "b03-evidence-box" },
-          h(
-            "div",
-            { className: "b03-ev-head" },
-            h("strong", { style: "font-size:15px;" }, "📌 Ô Riêng · Cặp Trang 11 Hậu Trường Đồ Án"),
-            h(
-              "div",
-              { className: "b03-ev-mode-pills", role: "group", "aria-label": "Chọn chế độ Cặp Trang 11" },
-              h(
-                "button",
-                {
-                  type: "button",
-                  className: "b03-ev-pill" + (state.page11Mode === "bat-loi" ? " active-fix" : ""),
-                  "aria-pressed": String(state.page11Mode === "bat-loi"),
-                  onClick: () => {
-                    state.page11Mode = "bat-loi";
-                    markDirtyIfCopied();
-                    saveState();
-                    render();
-                  }
-                },
-                "✕ Cặp Bắt Lỗi #1"
-              ),
-              h(
-                "button",
-                {
-                  type: "button",
-                  className: "b03-ev-pill" + (state.page11Mode === "minh-bach" ? " active-solid" : ""),
-                  "aria-pressed": String(state.page11Mode === "minh-bach"),
-                  onClick: () => {
-                    state.page11Mode = "minh-bach";
-                    markDirtyIfCopied();
-                    saveState();
-                    render();
-                  }
-                },
-                "✓ Cặp Kiểm Chứng Minh Bạch"
-              )
-            )
-          ),
-          h(
-            "div",
-            { className: "b03-field-group", style: "margin-bottom:10px;" },
-            h("label", { className: "b03-label", for: "b03-p11-before" }, "Trước khi soi (lời mặt tiền / câu AI tóm tắt):"),
-            h("textarea", {
-              id: "b03-p11-before",
-              className: "b03-textarea",
-              rows: 2,
-              maxlength: MAX_TEXT_LEN,
-              placeholder: "VD: Bài xếp đầu ghi uống viên canxi giúp trẻ dậy thì cao thêm 3–5 cm.",
-              value: state.page11Before,
-              onInput: (e) => {
-                state.page11Before = e.target.value;
-                markDirtyIfCopied();
-                saveState();
-              }
-            })
-          ),
-          h(
-            "div",
-            { className: "b03-field-group", style: "margin-bottom:0;" },
-            h("label", { className: "b03-label", for: "b03-p11-after" }, "Sau khi soi chủ trang & đoạn gốc:"),
-            h("textarea", {
-              id: "b03-p11-after",
-              className: "b03-textarea",
-              rows: 2,
-              maxlength: MAX_TEXT_LEN,
-              placeholder: "VD: Tra chủ trang là đại lý bán thuốc; mở PubMed PMID 17636098 (2007) trẻ khỏe dùng canxi không khác biệt chiều cao -> Bỏ.",
-              value: state.page11After,
-              onInput: (e) => {
-                state.page11After = e.target.value;
-                markDirtyIfCopied();
-                saveState();
-              }
-            })
-          )
-        ),
-
-        /* ĐÚNG 1 NÚT CHÉP GIA SƯ DUY NHẤT (W-02 & B1-v2.2) */
-        h(
-          "div",
-          { className: "b03-tutor-cta-box" },
+          tabsBar,
+          tabPanel,
           h(
             "button",
             {
               type: "button",
-              id: "b03-copy-prompt-btn",
               className: "btn-tactile",
-              style: "width:100%;justify-content:center;font-size:15px;",
-              onClick: async () => {
-                const txt = buildTutorPrompt();
-                const ok = await copyTextWithFallback(txt, () => {
-                  state.showManualPromptBox = true;
-                });
-                state.copiedTutorPrompt = Boolean(ok);
-                if (!ok) state.showManualPromptBox = true;
-                saveState();
+              style: "width:100%;margin-top:12px;justify-content:center;",
+              onClick: () => {
+                workshopSourcePicked = true;
+                workshopPhase = 2;
                 render();
-                showToast(ok ? "Đã chép câu lệnh nhờ Gia sư AI rà bảng dẫn chứng!" : "Hãy sao chép thủ công câu lệnh trong hộp bên dưới.");
+                setTimeout(() => document.getElementById("b03-scq-s")?.focus(), 40);
               }
             },
-            state.copiedTutorPrompt ? "✓ Đã chép câu lệnh nhờ Gia sư AI rà hộ (Bấm lại nếu vừa sửa)" : "📋 Sao chép câu lệnh nhờ Gia sư AI rà hộ"
+            "Xong chọn nguồn → Sang Bước 2: Nghĩ S–C–Q"
+          )
+        )
+      );
+    } else {
+      blocks.push(
+        h(
+          "div",
+          { className: "b03-phase-bar" + (step1Done ? "" : " is-pending") },
+          h("span", { className: "b03-phase-status" }, step1Done ? "✓ Bước 1: Đã chọn nguồn thực hành" : "○ Bước 1: Chọn nguồn / 3 Hồ sơ mẫu"),
+          h(
+            "button",
+            {
+              type: "button",
+              className: "b03-mini-btn",
+              onClick: () => {
+                workshopPhase = 1;
+                render();
+              }
+            },
+            "Mở Bước 1 ▾"
+          )
+        )
+      );
+    }
+
+    if (curPhase === 2) {
+      activeCoachRefs = buildB03CoachRow(getB03CoachState(2));
+      blocks.push(
+        h(
+          "div",
+          { className: "b03-card" },
+          h("span", { className: "b03-eyebrow" }, "Bước 2/3 · Mình nghĩ trước (S – C – Q)"),
+          h("h2", { style: "font-size:19.5px;font-weight:800;margin:2px 0 0;" }, "Đặt Hoàn cảnh · Cái khó · Câu hỏi"),
+          activeCoachRefs.row,
+          h(
+            "div",
+            { className: "b03-field-group" },
+            h("label", { className: "b03-label", for: "b03-chude" }, "Chủ đề Đồ án / Bài làm (tùy chọn):"),
+            h("input", {
+              type: "text",
+              id: "b03-chude",
+              className: "b03-input",
+              maxlength: MAX_TEXT_LEN,
+              placeholder: isStudent()
+                ? "VD: Dinh dưỡng tuổi dậy thì / Ứng dụng luyện trí nhớ"
+                : "VD: Dinh dưỡng tuổi dậy thì / So sánh phần mềm bán hàng",
+              value: state.chuDe,
+              onInput: (e) => {
+                state.chuDe = e.target.value;
+                markDirtyIfCopied();
+                saveState();
+                refreshLiveIndicators();
+              }
+            })
           ),
           h(
-            "p",
-            { style: "font-size:13.2px;font-weight:700;margin:8px 0 0;color:var(--ink-secondary);line-height:1.45;" },
-            "Dán câu lệnh vừa sao chép vào khung chat ngay bên dưới báo cáo Deep Research đang mở (hoặc khung chat Gemini mới nếu dùng Hồ sơ mẫu ở Tab 3)."
+            "div",
+            { className: "b03-field-group" },
+            h("label", { className: "b03-label", for: "b03-scq-s" }, "1. Hoàn cảnh (S · Situation):"),
+            h("textarea", {
+              id: "b03-scq-s",
+              className: "b03-textarea",
+              rows: 2,
+              maxlength: MAX_TEXT_LEN,
+              placeholder: isStudent()
+                ? "VD: Mình 13 tuổi, đang tìm hiểu về..."
+                : "VD: Đang tìm hiểu viên uống bổ sung canxi và kẽm cho con tuổi dậy thì.",
+              value: state.scqS,
+              onInput: (e) => {
+                state.scqS = e.target.value;
+                markDirtyIfCopied();
+                saveState();
+                refreshLiveIndicators();
+              }
+            })
           ),
-          manualPromptWrap
+          h(
+            "div",
+            { className: "b03-field-group" },
+            h("label", { className: "b03-label", for: "b03-scq-c" }, "2. Cái khó (C · Complication):"),
+            h("textarea", {
+              id: "b03-scq-c",
+              className: "b03-textarea",
+              rows: 2,
+              maxlength: MAX_TEXT_LEN,
+              placeholder: "VD: Nhiều bài viết nói giống nhau, khó phân biệt nguồn độc lập với bài bán hàng.",
+              value: state.scqC,
+              onInput: (e) => {
+                state.scqC = e.target.value;
+                markDirtyIfCopied();
+                saveState();
+                refreshLiveIndicators();
+              }
+            })
+          ),
+          h(
+            "div",
+            { className: "b03-field-group" },
+            h("label", { className: "b03-label", for: "b03-scq-q" }, "3. Câu hỏi (Q · Question):"),
+            h("textarea", {
+              id: "b03-scq-q",
+              className: "b03-textarea",
+              rows: 2,
+              maxlength: MAX_TEXT_LEN,
+              placeholder: "VD: Đâu là thông tin có cơ sở khoa học nhất, và bên nào dễ có lợi ích bán hàng?",
+              value: state.scqQ,
+              onInput: (e) => {
+                state.scqQ = e.target.value;
+                markDirtyIfCopied();
+                saveState();
+                refreshLiveIndicators();
+              }
+            })
+          ),
+          h(
+            "div",
+            { className: "b03-field-group" },
+            h("label", { className: "b03-label", for: "b03-dudoan" }, "Dự đoán nhanh — Bên nào dễ có lợi ích bán hàng nhất?"),
+            h("input", {
+              type: "text",
+              id: "b03-dudoan",
+              className: "b03-input",
+              maxlength: MAX_TEXT_LEN,
+              placeholder: "VD: Đại lý thực phẩm chức năng và blog review nhận hoa hồng",
+              value: state.duDoan,
+              onInput: (e) => {
+                state.duDoan = e.target.value;
+                markDirtyIfCopied();
+                saveState();
+              }
+            })
+          ),
+          h(
+            "details",
+            { className: "b03-compact-details" },
+            h("summary", null, "📌 Xem câu dặn bỏ túi để dán vào Chỉnh sửa kế hoạch trên Gemini ▸"),
+            h("div", { style: "white-space:pre-wrap;color:var(--ink-secondary);line-height:1.5;" }, DATA.planEditTemplate || "")
+          ),
+          h(
+            "button",
+            {
+              type: "button",
+              className: "btn-tactile",
+              style: "width:100%;justify-content:center;",
+              onClick: () => {
+                if (!state.scqS.trim() || !state.scqC.trim() || !state.scqQ.trim()) {
+                  showToast("Hãy điền đủ 3 ô S – C – Q trước khi sang Kiểm nguồn nhé.");
+                  if (!state.scqS.trim()) document.getElementById("b03-scq-s")?.focus();
+                  else if (!state.scqC.trim()) document.getElementById("b03-scq-c")?.focus();
+                  else document.getElementById("b03-scq-q")?.focus();
+                  return;
+                }
+                workshopPhase = 3;
+                render();
+                setTimeout(() => document.getElementById("b03-row-0-claim")?.focus(), 40);
+              }
+            },
+            "Xong S–C–Q → Sang Bước 3: Kiểm nguồn"
+          )
         )
-      )
-    );
+      );
+    } else if (curPhase === 3) {
+      blocks.push(
+        h(
+          "div",
+          { className: "b03-phase-bar" + (hasScq ? "" : " is-pending") },
+          h("span", { className: "b03-phase-status" }, hasScq ? "✓ Bước 2: Đã ghi S – C – Q & Dự đoán" : "✏️ Bước 2: Chưa điền đủ S – C – Q"),
+          h(
+            "button",
+            {
+              type: "button",
+              className: "b03-mini-btn",
+              onClick: () => {
+                workshopPhase = 2;
+                render();
+              }
+            },
+            "Sửa S–C–Q ▾"
+          )
+        )
+      );
+    }
+
+    if (curPhase === 3) {
+      activeCoachRefs = buildB03CoachRow(getB03CoachState(3));
+      blocks.push(
+        h(
+          "div",
+          { className: "b03-card" },
+          h("span", { className: "b03-eyebrow" }, "Bước 3/3 · Mình kiểm cuối"),
+          h("h2", { style: "font-size:19px;font-weight:800;margin:2px 0 0;" }, "Đọc ngang · Mở đoạn gốc · Chia 3 nhóm"),
+          activeCoachRefs.row,
+          h(
+            "details",
+            { className: "b03-compact-details", style: "margin-top:0;" },
+            h("summary", null, "⚠️ Quy ước 3 nhóm (Giữ / Chưa xác minh / Bỏ) & 4 mẫu điền bảng ▸"),
+            h(
+              "p",
+              { style: "margin:0 0 8px;color:var(--ink-secondary);line-height:1.48;" },
+              "Chỉ xếp ",
+              h("strong", null, "Giữ lại dùng (Giữ)"),
+              " khi đã mở đoạn gốc (hoặc trang chính chủ với giá/điều khoản). Quy ước: ",
+              h("strong", null, "Giữ = Giữ · Khoanh xem thêm = Chưa xác minh · Bỏ qua = Bỏ"),
+              "."
+            ),
+            h(
+              "ul",
+              { style: "margin:0 0 0 18px;padding:0;line-height:1.5;color:var(--ink-secondary);" },
+              h("li", null, h("strong", null, "Mẫu 1 — ĐẠT (Giá chính chủ Sapo 09/12/2026): "), "Ghi đúng https://www.sapo.vn/bang-gia.html, nguyên văn phí khởi tạo 1.000.000đ cho gói StartUp 170.000đ/tháng → Giữ."),
+              h("li", null, h("strong", null, "Mẫu 2 — CHƯA ĐẠT: "), "(A) Thấy nút Mua ngay liền chọn Bỏ mà chưa tìm nguồn độc lập (phải Chưa xác minh). (B) Lấy nghiên cứu trẻ dưới 5 tuổi thiếu kẽm xếp Giữ cho trẻ dậy thì khỏe mạnh → sai đối tượng (phải Bỏ)."),
+              h("li", null, h("strong", null, "Mẫu 3 — Cặp Bắt Lỗi #1 Trang 11: "), "Trước: chơi app 15 phút tăng điểm mọi môn. Sau: tra chủ trang nhận 30% phí chia sẻ; mở PubMed PMID 27697851 & 22612437 → rất ít bằng chứng tăng điểm xa → Bỏ."),
+              h("li", null, h("strong", null, "Mẫu 4 — Cặp Minh Bạch Trang 11: "), "Xác nhận Winzenberg (2007, Obesity, PMID: 17636098) khớp +0.22 cm (không khác biệt có ý nghĩa về chiều cao) ở trẻ khỏe và ghi rõ phạm vi.")
+            )
+          ),
+          h(
+            "div",
+            { className: "b03-ev-table-list" },
+            ...(state.evidenceRows || []).map((row, idx) =>
+              h(
+                "div",
+                { className: "b03-ev-row-card" },
+                h(
+                  "div",
+                  { className: "b03-ev-row-head" },
+                  h("strong", { style: "font-size:14.5px;" }, `Dẫn chứng #${idx + 1}`),
+                  h(
+                    "div",
+                    { className: "b03-status-pills", role: "group", "aria-label": `Trạng thái dẫn chứng ${idx + 1}` },
+                    ...["Giữ", "Chưa xác minh", "Bỏ"].map((stVal) => {
+                      const activeCls =
+                        row.status === stVal
+                          ? stVal === "Giữ"
+                            ? " is-giu"
+                            : stVal === "Bỏ"
+                              ? " is-bo"
+                              : " is-chua"
+                          : "";
+                      const icon = stVal === "Giữ" ? "✓ " : stVal === "Bỏ" ? "✕ " : "? ";
+                      return h(
+                        "button",
+                        {
+                          type: "button",
+                          className: "b03-status-pill" + activeCls,
+                          "aria-pressed": String(row.status === stVal),
+                          onClick: () => {
+                            invalidateCopyState();
+                            state.evidenceRows[idx].status = stVal;
+                            saveState();
+                            render();
+                          }
+                        },
+                        icon + (STATUS_DISPLAY[stVal] || stVal)
+                      );
+                    })
+                  )
+                ),
+                h(
+                  "div",
+                  { className: "b03-ev-grid" },
+                  h(
+                    "div",
+                    null,
+                    h("label", { className: "b03-label", for: `b03-row-${idx}-claim` }, "1. Ý / Con số cần đưa vào Đồ án:"),
+                    h("textarea", {
+                      id: `b03-row-${idx}-claim`,
+                      className: "b03-textarea",
+                      rows: 2,
+                      maxlength: MAX_TEXT_LEN,
+                      placeholder: "VD: Bổ sung canxi ở trẻ khỏe không tạo khác biệt chiều cao (+0,22 cm).",
+                      value: row.claim,
+                      onInput: (e) => {
+                        state.evidenceRows[idx].claim = e.target.value;
+                        markDirtyIfCopied();
+                        saveState();
+                        refreshLiveIndicators();
+                      }
+                    })
+                  ),
+                  h(
+                    "div",
+                    null,
+                    h("label", { className: "b03-label", for: `b03-row-${idx}-owner` }, "2. Link nguồn & Đơn vị đứng sau (có bán hàng?):"),
+                    h("textarea", {
+                      id: `b03-row-${idx}-owner`,
+                      className: "b03-textarea",
+                      rows: 2,
+                      maxlength: MAX_TEXT_LEN,
+                      placeholder: "VD: Trang bán TPCN (đã tra tên miền thấy là đại lý phân phối).",
+                      value: row.siteOwner,
+                      onInput: (e) => {
+                        state.evidenceRows[idx].siteOwner = e.target.value;
+                        markDirtyIfCopied();
+                        saveState();
+                        refreshLiveIndicators();
+                      }
+                    })
+                  ),
+                  h(
+                    "div",
+                    null,
+                    h("label", { className: "b03-label", for: `b03-row-${idx}-cross` }, "3. Nguồn kiểm chéo (độc lập hoặc chính chủ về giá):"),
+                    h("textarea", {
+                      id: `b03-row-${idx}-cross`,
+                      className: "b03-textarea",
+                      rows: 2,
+                      maxlength: MAX_TEXT_LEN,
+                      placeholder: "VD: PubMed PMID 17636098 (Winzenberg et al., 2007, Obesity).",
+                      value: row.crossSource,
+                      onInput: (e) => {
+                        state.evidenceRows[idx].crossSource = e.target.value;
+                        markDirtyIfCopied();
+                        saveState();
+                        refreshLiveIndicators();
+                      }
+                    })
+                  ),
+                  h(
+                    "div",
+                    null,
+                    h("label", { className: "b03-label", for: `b03-row-${idx}-scope` }, "4. Nguyên văn đoạn gốc, ngày & phạm vi đối tượng:"),
+                    h("textarea", {
+                      id: `b03-row-${idx}-scope`,
+                      className: "b03-textarea",
+                      rows: 2,
+                      maxlength: MAX_TEXT_LEN,
+                      placeholder: "VD: 'no statistically significant effects... (+0.22 cm)' · 2007 · trẻ khỏe.",
+                      value: row.quoteDateScope,
+                      onInput: (e) => {
+                        state.evidenceRows[idx].quoteDateScope = e.target.value;
+                        markDirtyIfCopied();
+                        saveState();
+                        refreshLiveIndicators();
+                      }
+                    })
+                  )
+                ),
+                h(
+                  "label",
+                  { className: "b03-official-check" },
+                  h("input", {
+                    type: "checkbox",
+                    checked: Boolean(row.isOfficialPrimary),
+                    onChange: (e) => {
+                      invalidateCopyState();
+                      state.evidenceRows[idx].isOfficialPrimary = Boolean(e.target.checked);
+                      saveState();
+                      render();
+                    }
+                  }),
+                  "Thông số giá / điều khoản lấy từ trang chính chủ của chính hãng đó (miễn ô Nguồn kiểm chéo)"
+                ),
+                row.status === "Giữ" && !isEvidenceRowVerified(row)
+                  ? h(
+                      "div",
+                      { className: "b03-row-warn" },
+                      "⚠️ Thiếu căn cứ (Link & Chủ trang, Nguồn kiểm chéo hoặc Đoạn gốc) nên chưa xếp vào [Giữ] trên Thẻ Đồ án."
+                    )
+                  : null
+              )
+            )
+          ),
+          state.evidenceRows.length < 7
+            ? h(
+                "button",
+                {
+                  type: "button",
+                  className: "btn-secondary",
+                  style: "margin-bottom:14px;font-size:13px;",
+                  onClick: () => {
+                    if (state.evidenceRows.length < 7) {
+                      invalidateCopyState();
+                      state.evidenceRows.push(emptyRow());
+                      saveState();
+                      render();
+                    }
+                  }
+                },
+                `+ Thêm dòng kiểm chứng (${state.evidenceRows.length}/7)`
+              )
+            : null,
+          h(
+            "div",
+            { className: "b03-evidence-box" },
+            h(
+              "div",
+              { className: "b03-ev-head" },
+              h("strong", { style: "font-size:15px;" }, "📌 Cặp Trang 11 Hậu Trường Đồ Án"),
+              h(
+                "div",
+                { className: "b03-ev-mode-pills", role: "group", "aria-label": "Chọn chế độ Cặp Trang 11" },
+                h(
+                  "button",
+                  {
+                    type: "button",
+                    className: "b03-ev-pill" + (state.page11Mode === "bat-loi" ? " active-fix" : ""),
+                    "aria-pressed": String(state.page11Mode === "bat-loi"),
+                    onClick: () => {
+                      state.page11Mode = "bat-loi";
+                      markDirtyIfCopied();
+                      saveState();
+                      render();
+                    }
+                  },
+                  "✕ Cặp Bắt Lỗi #1"
+                ),
+                h(
+                  "button",
+                  {
+                    type: "button",
+                    className: "b03-ev-pill" + (state.page11Mode === "minh-bach" ? " active-solid" : ""),
+                    "aria-pressed": String(state.page11Mode === "minh-bach"),
+                    onClick: () => {
+                      state.page11Mode = "minh-bach";
+                      markDirtyIfCopied();
+                      saveState();
+                      render();
+                    }
+                  },
+                  "✓ Cặp Kiểm Chứng Minh Bạch"
+                )
+              )
+            ),
+            h(
+              "div",
+              { className: "b03-field-group", style: "margin-bottom:10px;" },
+              h("label", { className: "b03-label", for: "b03-p11-before" }, "Trước khi soi (lời mặt tiền / câu AI tóm tắt):"),
+              h("textarea", {
+                id: "b03-p11-before",
+                className: "b03-textarea",
+                rows: 2,
+                maxlength: MAX_TEXT_LEN,
+                placeholder: "VD: Bài xếp đầu ghi uống viên canxi giúp trẻ dậy thì cao thêm 3–5 cm.",
+                value: state.page11Before,
+                onInput: (e) => {
+                  state.page11Before = e.target.value;
+                  markDirtyIfCopied();
+                  saveState();
+                  refreshLiveIndicators();
+                }
+              })
+            ),
+            h(
+              "div",
+              { className: "b03-field-group", style: "margin-bottom:0;" },
+              h("label", { className: "b03-label", for: "b03-p11-after" }, "Sau khi soi chủ trang & đoạn gốc:"),
+              h("textarea", {
+                id: "b03-p11-after",
+                className: "b03-textarea",
+                rows: 2,
+                maxlength: MAX_TEXT_LEN,
+                placeholder: "VD: Tra chủ trang là đại lý bán thuốc; mở PubMed PMID 17636098 (2007) trẻ khỏe dùng canxi không khác biệt chiều cao -> Bỏ.",
+                value: state.page11After,
+                onInput: (e) => {
+                  state.page11After = e.target.value;
+                  markDirtyIfCopied();
+                  saveState();
+                  refreshLiveIndicators();
+                }
+              })
+            )
+          ),
+          h(
+            "div",
+            { className: "b03-tutor-cta-box" },
+            h(
+              "button",
+              {
+                type: "button",
+                id: "b03-copy-prompt-btn",
+                className: "btn-tactile",
+                style: "width:100%;justify-content:center;font-size:15px;",
+                onClick: async () => {
+                  const txt = buildTutorPrompt();
+                  const ok = await copyTextWithFallback(txt, () => {
+                    state.showManualPromptBox = true;
+                  });
+                  state.copiedTutorPrompt = Boolean(ok);
+                  if (!ok) state.showManualPromptBox = true;
+                  saveState();
+                  render();
+                  showToast(ok ? "Đã chép câu lệnh nhờ Gia sư AI rà bảng dẫn chứng!" : "Hãy sao chép thủ công câu lệnh trong hộp bên dưới.");
+                }
+              },
+              state.copiedTutorPrompt ? "✓ Đã chép câu lệnh nhờ Gia sư AI rà hộ (Bấm lại nếu vừa sửa)" : "📋 Sao chép câu lệnh nhờ Gia sư AI rà hộ"
+            ),
+            h(
+              "p",
+              { style: "font-size:13.2px;font-weight:700;margin:8px 0 0;color:var(--ink-secondary);line-height:1.45;" },
+              "Dán vào khung chat ngay bên dưới báo cáo Deep Research (hoặc khung chat Gemini mới nếu dùng Tab 3)."
+            ),
+            manualPromptWrap
+          )
+        )
+      );
+    }
+
+    return h("div", { className: "b03-container" }, ...blocks);
   }
 
   /* -------------------- TRANG 6 / 6: ĐÚC KẾT 4F, THẺ ĐỒ ÁN #3, DOCS BÀI 04 & CLIP PHỤ B2B -------------------- */
@@ -1971,7 +2425,7 @@
           h(
             "div",
             null,
-            h("span", { className: "b03-eyebrow" }, "Trang 6 / 6 · Đúc kết 4F & Thẻ Hồ Sơ Dẫn Chứng"),
+            h("span", { className: "b03-eyebrow" }, "Đúc kết 4F & Thẻ Hồ Sơ Dẫn Chứng"),
             h("h1", { style: "font-size:21px;font-weight:800;margin:2px 0 0;" }, "Ghi đúc kết 4F & Mang Thẻ sạch bẫy SEO sang Bài 04")
           ),
           h("img", { className: "b03-sticker-inline", src: stickerPath("Sticker-05-Chong-Cam-Suy-Ngam.png"), alt: "Suy ngẫm 4F" })
@@ -2090,6 +2544,7 @@
         }
         if (validatedNext.track === "student" || validatedNext.track === "adult") lastTrackStorage = validatedNext.track;
         state = validatedNext;
+        state.stepIndex = Math.min(state.stepIndex, getMaxUnlockedStepIndex(state));
         saveState();
         location.hash = state.track ? "#/" + STEPS[state.stepIndex].id : "#/chon-hanh-trinh";
         render();
@@ -2122,7 +2577,15 @@
     const idx = STEPS.findIndex((s) => s.id === targetHash);
     if (idx >= 0) {
       if (!state.track) state.track = lastTrackStorage || "adult";
-      state.stepIndex = idx;
+      const maxUnlocked = getMaxUnlockedStepIndex(state);
+      const clampedIdx = Math.min(idx, maxUnlocked);
+      state.stepIndex = clampedIdx;
+      if (clampedIdx !== idx) {
+        const expectedHash = "#/" + STEPS[clampedIdx].id;
+        if (location.hash !== expectedHash && history.replaceState) {
+          history.replaceState(null, "", expectedHash);
+        }
+      }
     }
   }
 
@@ -2163,7 +2626,18 @@
     if (ev.key === "Escape" && document.body.classList.contains("b03-theater-active")) {
       ev.preventDefault();
       exitTheaterIfActive(true);
+    } else if (ev.key === "Escape" && (mobileDrawerOpen || mediumSidebarExpanded)) {
+      closeSidebarOverlays();
+      document.getElementById("header-stage-indicator")?.focus();
     }
+  });
+
+  window.addEventListener("resize", () => {
+    if (!state || !state.track) return;
+    if (!isMobileViewport()) mobileDrawerOpen = false;
+    if (!isMediumViewport()) mediumSidebarExpanded = false;
+    syncSidebarBodyClasses();
+    renderSidebar(false);
   });
 
   window.addEventListener("hashchange", () => {
@@ -2178,6 +2652,8 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("home-chip-btn")?.addEventListener("click", goWelcome);
+    document.getElementById("header-stage-indicator")?.addEventListener("click", toggleSidebarControl);
+    document.getElementById("sidebar-backdrop")?.addEventListener("click", closeSidebarOverlays);
     document.getElementById("export-btn")?.addEventListener("click", exportJsonBackup);
     const impBtn = document.getElementById("import-btn");
     const impInput = document.getElementById("import-file-input");

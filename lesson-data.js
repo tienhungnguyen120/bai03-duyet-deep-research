@@ -35,11 +35,11 @@ window.LESSON_DATA = {
 
   steps: [
     { id: "clip-1", shortTitle: "Clip 1 · Cơ chế SEO" },
-    { id: "tram-doan", shortTitle: "Trạm đoán hướng phá vây" },
-    { id: "clip-2", shortTitle: "Clip 2 · Thực chiến Deep Research" },
+    { id: "tram-doan", shortTitle: "Trạm đoán phá vây" },
+    { id: "clip-2", shortTitle: "Clip 2 · Deep Research" },
     { id: "ban-le", shortTitle: "4 Câu hỏi Bản lề" },
     { id: "xuong-viec-that", shortTitle: "Xưởng Việc Thật" },
-    { id: "duc-ket-4f", shortTitle: "Đúc kết 4F & Thẻ Đồ án" }
+    { id: "duc-ket-4f", shortTitle: "Đúc kết 4F & Đồ án" }
   ],
 
   /* -------------------- CLIP 1 v3 (121,6s / 2:02 — Giọng Nam Ti 2, SERP Google thật, Sticker scaleX(-1)) -------------------- */

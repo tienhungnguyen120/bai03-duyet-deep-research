@@ -15,9 +15,9 @@
     } catch (e) {}
   </script>
   <link rel="icon" href="data:," />
-  <link rel="stylesheet" href="styles.css?v=20261209-b03drv2" />
-  <script defer src="lesson-data.js?v=20261209-b03drv2"></script>
-  <script defer src="app.js?v=20261209-b03drv2"></script>
+  <link rel="stylesheet" href="styles.css?v=20261218-m29" />
+  <script defer src="lesson-data.js?v=20261218-m29"></script>
+  <script defer src="app.js?v=20261218-m29"></script>
 </head>
 <body>
   <a class="skip-link" href="#stage-main">Chuyển tới nội dung chính</a>
@@ -29,13 +29,12 @@
         <span id="track-badge" class="track-pill-btn" hidden>Người lớn</span>
       </div>
 
-      <div id="header-progress-wrap" class="step-progress-wrap" hidden>
-        <div id="step-segments" class="step-segments" role="navigation" aria-label="Tiến độ 6 trang trong bài"></div>
-        <div class="step-progress-caption">
-          <span id="step-caption-left">Trang 1 / 6</span>
-          <span id="step-caption-right">Clip 1 · Cơ chế SEO</span>
-        </div>
-      </div>
+      <button type="button" id="header-stage-indicator" class="header-stage-pill" hidden aria-expanded="false" aria-controls="lesson-sidebar" title="Mở mục lục bài học">
+        <span id="header-stage-num" class="header-stage-num">Trang 1/6</span>
+        <span class="header-stage-sep" aria-hidden="true">·</span>
+        <span id="header-stage-name" class="header-stage-name">Clip 1 · Cơ chế SEO</span>
+        <span class="header-stage-caret" aria-hidden="true">▾</span>
+      </button>
 
       <div class="header-right">
         <button type="button" id="export-btn" class="icon-tool-btn" title="Tải tệp lưu bài làm (.json)">Sao lưu</button>
@@ -45,6 +44,9 @@
       </div>
     </div>
   </header>
+
+  <aside id="lesson-sidebar" class="lesson-sidebar" aria-label="Mục lục bài học" hidden></aside>
+  <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
 
   <main id="stage-main" class="stage-viewport" tabindex="-1"></main>
 
